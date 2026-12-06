@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rubber Stamp</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+<!-- ?v= busts stale cached copies when the files change; bump it on each release -->
+<link rel="stylesheet" href="style.css?v=4">
+</head>
+<body>
+<main id="app">
+  <div id="wrap"><div id="stage"></div></div>
+  <div id="cone" hidden></div>
+  <div id="paperBox" aria-live="polite"></div>
+  <div id="ledger" hidden></div>
+  <div id="fx"></div>
+  <div id="card" role="status" hidden></div>
+  <div id="controls">
+    <button class="btn pay" id="cPay">Pay</button>
+    <button class="btn rej" id="cRej">Reject</button>
+    <button class="btn" id="cUv">UV lamp</button>
+    <button class="btn" id="cReg">Register</button>
+  </div>
+  <p id="hint">P pay &middot; R reject &middot; U UV lamp &middot; L register &middot; any key or click skips an animation</p>
+</main>
+<div id="modal" hidden></div>
+<button id="snd" type="button" aria-label="Sound" aria-pressed="false"></button>
+<button id="menuBtn" type="button" aria-label="Menu (Esc)" hidden>&#9776;</button>
+<footer>Your decisions are stored anonymously to compare people with the AI.</footer>
+<script src="sprites.js?v=4"></script>
+<script src="game.js?v=4"></script>
+</body>
+</html>

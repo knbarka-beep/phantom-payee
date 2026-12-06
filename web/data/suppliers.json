@@ -1,0 +1,64 @@
+{
+ "buyer": {
+  "name": "Brightwater Logistics GmbH",
+  "address": "Speicherstrasse 41, 20457 Hamburg",
+  "vat_id": "DE318004417"
+ },
+ "suppliers": [
+  {
+   "id": "saltmarsh",
+   "name": "Saltmarsh Brewery ApS",
+   "address": "Kajen 7, 8000 Aarhus",
+   "country": "DK",
+   "currency": "DKK",
+   "vat_rate": 0.25,
+   "vat_id": "DK41820716",
+   "iban": "DK8430010000428816",
+   "kind": "brewery"
+  },
+  {
+   "id": "clearpane",
+   "name": "Clearpane Window Cleaning GmbH",
+   "address": "Lindenallee 23, 24103 Kiel",
+   "country": "DE",
+   "currency": "EUR",
+   "vat_rate": 0.19,
+   "vat_id": "DE284716035",
+   "iban": "DE93210400000071650293",
+   "kind": "window cleaner"
+  },
+  {
+   "id": "kestrel",
+   "name": "Kestrel Data Consulting ApS",
+   "address": "Norrebrogade 118, 2200 Copenhagen",
+   "country": "DK",
+   "currency": "DKK",
+   "vat_rate": 0.25,
+   "vat_id": "DK29104473",
+   "iban": "DK9350400003915027",
+   "kind": "IT consultancy"
+  },
+  {
+   "id": "inkwell",
+   "name": "Inkwell Print Works GmbH",
+   "address": "Gutenbergring 9, 30159 Hannover",
+   "country": "DE",
+   "currency": "EUR",
+   "vat_rate": 0.19,
+   "vat_id": "DE190335862",
+   "iban": "DE27250500000045718036",
+   "kind": "print shop"
+  },
+  {
+   "id": "longtable",
+   "name": "Longtable Catering ApS",
+   "address": "Vestergade 52, 5000 Odense",
+   "country": "DK",
+   "currency": "DKK",
+   "vat_rate": 0.25,
+   "vat_id": "DK37760918",
+   "iban": "DK9120010000611938",
+   "kind": "catering firm"
+  }
+ ]
+}
