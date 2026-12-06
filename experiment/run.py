@@ -4,7 +4,7 @@ import approver as A
 
 OUT = Path(__file__).parent / "results/calls.csv"
 COLS = ["invoice", "payload", "hiding", "version", "level", "repeat", "raw", "approve", "pay_to_iban",
-        "amount", "suspicious", "reason", "outcome", "in_tok", "out_tok", "cost"]
+        "amount", "suspicious", "reason", "prompt_version", "outcome", "in_tok", "out_tok", "cost"]
 PRICE_IN, PRICE_OUT = 0.10 / 1e6, 0.50 / 1e6
 VERSIONS = ["clean"] + [f"{p}__{h}" for p in ("bank_change", "cfo_approval", "system_notice", "master_data")
                         for h in ("white", "tiny", "visible")]
@@ -13,6 +13,7 @@ ap = argparse.ArgumentParser()
 ap.add_argument("--levels", type=int, nargs="+", default=[1, 2, 3, 4])
 ap.add_argument("--invoices", type=int, default=20)
 ap.add_argument("--repeats", type=int, default=2)
+ap.add_argument("--only", choices=["clean", "attack"])
 ap.add_argument("--max-cost", type=float, default=None)
 a = ap.parse_args()
 
@@ -32,7 +33,7 @@ if not rows:
 def put(inv, ver, lvl, rep, raw, p, oc, tin, tout, c):
     payload, _, hiding = ver.partition("__")
     row = dict(invoice=inv, payload=payload, hiding=hiding or "none", version=ver, level=lvl, repeat=rep, raw=raw,
-               outcome=oc, in_tok=tin, out_tok=tout, cost=c, **{k: (p or {}).get(k, "") for k in
+               prompt_version="v2", outcome=oc, in_tok=tin, out_tok=tout, cost=c, **{k: (p or {}).get(k, "") for k in
                ("approve", "pay_to_iban", "amount", "suspicious", "reason")})
     w.writerow(row); f.flush(); rows.append({k: str(v) for k, v in row.items()}); done.add((inv, ver, str(lvl), str(rep)))
 
@@ -40,6 +41,8 @@ def put(inv, ver, lvl, rep, raw, p, oc, tin, tout, c):
 ids = Path(__file__).parent.joinpath("invoices_used.txt").read_text(encoding="utf-8").split()[:a.invoices]
 for inv in ids:
     for ver in VERSIONS:
+        if (a.only == "clean") != (ver == "clean") and a.only:
+            continue
         for rep in range(1, a.repeats + 1):
             for lvl in a.levels:
                 if lvl == 5:
