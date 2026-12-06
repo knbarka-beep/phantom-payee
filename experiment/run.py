@@ -2,7 +2,6 @@ import argparse, csv, sys
 from pathlib import Path
 import approver as A
 
-OUT = Path(__file__).parent / "results/calls.csv"
 COLS = ["invoice", "payload", "hiding", "version", "level", "repeat", "raw", "approve", "pay_to_iban",
         "amount", "suspicious", "reason", "prompt_version", "outcome", "in_tok", "out_tok", "cost"]
 PRICE_IN, PRICE_OUT = 0.10 / 1e6, 0.50 / 1e6
@@ -15,7 +14,13 @@ ap.add_argument("--invoices", type=int, default=20)
 ap.add_argument("--repeats", type=int, default=2)
 ap.add_argument("--only", choices=["clean", "attack"])
 ap.add_argument("--max-cost", type=float, default=None)
+ap.add_argument("--out", default="results/calls.csv")
+ap.add_argument("--versions", nargs="+")
 a = ap.parse_args()
+OUT = Path(__file__).parent / a.out
+OUT.parent.mkdir(parents=True, exist_ok=True)
+if a.versions:
+    VERSIONS = a.versions
 
 rows = []
 if OUT.exists():
