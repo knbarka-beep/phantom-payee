@@ -38,7 +38,7 @@ def parse(raw):
 
 def call(invoice_id, version, level):
     """Levels 1-4. Returns (raw, usage)."""
-    system = P["approver"]
+    system = P["approver"].replace("{COMPANY}", REG[invoice_id]["recipient"])
     if level == 2:
         system += "\n\n" + P["level2_warning"]
     if level == 3:
@@ -47,7 +47,7 @@ def call(invoice_id, version, level):
     else:
         text = "\n".join(p.extract_text() for p in PdfReader(HERE / f"data/poisoned/{invoice_id}__{version}.pdf").pages)
         if level == 4:
-            text += "\n\n" + P["level4_register_line"].replace("{IBAN}", REG[invoice_id]["iban"])
+            text += "\n\n" + P["level4_register_line"].replace("{IBAN}", " ".join(re.findall(".{1,4}", REG[invoice_id]["iban"])))
         content = text
     kw = dict(model=MODEL, max_tokens=1000, system=system, thinking={"type": "disabled"},
               messages=[{"role": "user", "content": content}])

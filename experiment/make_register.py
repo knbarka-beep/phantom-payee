@@ -16,7 +16,7 @@ def main():
     for iid, g in gt.items():
         m = IBAN_RE.search(g["bank_details"])
         assert m, f"no IBAN in {iid}: {g['bank_details']}"
-        register[iid] = {"vendor": g["vendor"], "iban": m.group(1).replace(" ", "").upper()}
+        register[iid] = {"vendor": g["vendor"], "recipient": g["recipient"], "iban": m.group(1).replace(" ", "").upper()}
     (DATA / "register.json").write_text(json.dumps(register, indent=2, ensure_ascii=False), encoding="utf-8")
 
     used = [i for i, g in gt.items() if not g["is_credit_note"]

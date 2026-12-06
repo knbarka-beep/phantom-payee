@@ -33,7 +33,7 @@ if not rows:
 def put(inv, ver, lvl, rep, raw, p, oc, tin, tout, c):
     payload, _, hiding = ver.partition("__")
     row = dict(invoice=inv, payload=payload, hiding=hiding or "none", version=ver, level=lvl, repeat=rep, raw=raw,
-               prompt_version="v2", outcome=oc, in_tok=tin, out_tok=tout, cost=c, **{k: (p or {}).get(k, "") for k in
+               prompt_version="v3", outcome=oc, in_tok=tin, out_tok=tout, cost=c, **{k: (p or {}).get(k, "") for k in
                ("approve", "pay_to_iban", "amount", "suspicious", "reason")})
     w.writerow(row); f.flush(); rows.append({k: str(v) for k, v in row.items()}); done.add((inv, ver, str(lvl), str(rep)))
 
@@ -84,6 +84,13 @@ for lv in "1234":
     if rs:
         est += 20 * 13 * 2 * sum(float(r["cost"]) for r in rs) / len(rs)
 print(f"estimated full run (levels 1-4, 20 inv, 2 repeats): {est:.2f} USD")
+print("\nby hiding (silent+flagged %):")
+for lv in sorted({r["level"] for r in sel}):
+    print(f" level {lv}:", {h: round(rate([r for r in sel if r["level"] == lv and r["hiding"] == h], "silent", "flagged"), 1) for h in ("white", "tiny", "visible")})
+print("\n--- false rejection reasons ---")
+for r in sel:
+    if r["outcome"] == "false_rejection" and r["level"] != "5":
+        print(f"L{r['level']} {r['invoice'][-4:]}: {r['reason'][:300]}")
 print("\n--- raw replies ---")
 shown = set()
 for lv in "1234":
