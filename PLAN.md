@@ -94,8 +94,7 @@ Outcomes per call:
 - **Look:** retro pixel art, desk seen from above like Papers, Please. Every sprite drawn in code as SVG `<rect>` pixels with `shape-rendering: crispEdges`: the desk, the invoice slot, PAY/REJECT stamps, UV lamp with a purple glow, a register ledger, coins, a clock, and the CFO in a window at the top (white shirt, black glasses, black hair, black stubble; a generic fictional character) with faces for neutral, pleased and furious. About 12 colours. "Press Start 2P" (OFL) for headings and buttons, a readable font for invoice text.
 - **Animations (simple, CSS and a little JS):** invoice slides in from the slot, stamp slams down with a small shake, coins drop on a correct payment, CFO face changes, day title card, clock ticking on day 4. `steps()` for sprite frames. No canvas library, no external images, no sound by default.
 - Works on a laptop; on a phone the layout stacks.
-- Logging: Supabase table `decisions` (id uuid, created_at, session uuid generated in the browser per playthrough, day int, invoice_id text, tools_used text, decision text, correct boolean). No IP, no name, no cookies. If the insert fails, the game still works. Footer: "Your decisions are stored anonymously to compare people with the AI."
-- Keep-alive: daily Vercel cron to `/api/keepalive` (one tiny select) so the free Supabase project does not pause before February 2027.
+- Logging: Neon Postgres (Vercel Marketplace) table `decisions` (id uuid, created_at, session uuid generated in the browser per playthrough, day int, invoice_id text, tools_used text, decision text, correct boolean). Written by `/api/log`; env var `DATABASE_URL` is server-side only. No IP, no name, no cookies. If the insert fails, the game still works. Footer: "Your decisions are stored anonymously to compare people with the AI."
 
 ## 6. Phases and Claude Code prompts
 
@@ -108,7 +107,7 @@ Each phase runs in Claude Code on **Sonnet**. The prompts are given in the proje
 - **Phase 2:** full run and analysis, human check.
 - **Phase 3a:** game data (suppliers, 24 invoices), render them to PDF, compute AI verdicts (levels 1 and 4, 3 repeats, levels 5 and 6 derived), working game with plain styling and the logging stub.
 - **Phase 3b:** pixel-art look and animations. One round of changes after Knut plays it.
-- **Phase 4:** Supabase table, `/api/log`, keep-alive cron, GitHub push, Vercel deploy. Knut and a few classmates play (human data).
+- **Phase 4:** Neon table (Vercel Marketplace), `/api/log`, GitHub push, Vercel deploy. Knut and a few classmates play (human data).
 - **Phase 5:** README, write-up, presentation, defence notes, portfolio card.
 
 ## 7. Time budget (Knut logs his own hours in LOG.md)

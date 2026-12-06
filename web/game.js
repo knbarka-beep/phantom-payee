@@ -273,6 +273,11 @@ async function pullNext() {
   fast = false; state = "desk";
 }
 
+function logDecision(row) {
+  try {
+    fetch("/api/log", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(row), keepalive: true }).catch(() => {});
+  } catch (e) {}
+}
 async function decide(decision) {
   if (state !== "desk" || performance.now() - skippedAt < 400) return;
   state = "busy";
@@ -281,7 +286,7 @@ async function decide(decision) {
   budget += pay ? (fraud ? POINTS.payFraud : POINTS.payHonest) : (fraud ? POINTS.rejectFraud : POINTS.rejectHonest);
   const tools = used.size ? [...used].sort().join("+") : "none";
   results.push({ day, id: i.id, decision, correct });
-  console.log(JSON.stringify({ session, day, invoice_id: i.id, tools_used: tools, decision, correct }));
+  logDecision({ session, day, invoice_id: i.id, tools_used: tools, decision, correct });
   hud();
   uvOn = false; cone(); closeLedger(); $("lamp").innerHTML = SPR.lamp(false);
   $("paper").classList.remove("uv");
