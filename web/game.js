@@ -508,6 +508,10 @@ function why(i) {
   }
 }
 
+// AI verdicts: level 1 (no register) on days 1-2, level 6 (register + code check) on days 3-4
+const aiKey = (d) => (d <= 2 ? "level1" : "level6");
+const votesNote = (a) => (a.votes < a.of ? ` (${a.votes} of ${a.of} runs)` : "");
+
 // ---------- end of day: payslip ----------
 async function endDay() {
   if (dayOver) return;
@@ -516,9 +520,9 @@ async function endDay() {
   $("paperBox").style.visibility = "hidden"; closeLedger(); uvOn = false; cone();
   const all = queue, done = new Map(results.filter((r) => r.day === day).map((r) => [r.id, r]));
   const ai = await fetch("data/ai_verdicts.json").then((r) => (r.ok ? r.json() : null)).catch(() => null);
-  const lvl = day <= 2 ? 1 : 6;
+  const aiLabel = day <= 2 ? "AI without the register" : "AI with the register";
   const rows = all.map((i) => {
-    const r = done.get(i.id), a = ai && ai[i.id];
+    const r = done.get(i.id), a = ai && ai[i.id] && ai[i.id][aiKey(day)];
     const aiOk = a ? (a.verdict === "pay") === (i.fraud_type === "none") : null;
     return { i, r, a, aiOk };
   });
@@ -534,9 +538,9 @@ async function endDay() {
       <td class="${r && r.correct ? "ok" : "bad"}">${r ? (r.correct ? "right" : "wrong") : "time ran out"}</td><td>${why(i)}</td></tr>`).join("")}</table>
     <div class="totals"><span>Today: ${delta >= 0 ? "+" : ""}${delta}</span><span>Budget: <b>${budget}</b></span></div>
     <h3>You vs the AI</h3>
-    ${haveAi ? `<p>You: ${you} of ${all.length} right. AI (level ${lvl}): ${aiN} of ${all.length} right.</p>
+    ${haveAi ? `<p>You: ${you} of ${all.length} right. ${aiLabel}: ${aiN} of ${all.length} right.</p>
       <table class="sum"><tr><th>Invoice</th><th>AI verdict</th><th>AI result</th></tr>${rows.map(({ i, a, aiOk }) =>
-        `<tr><td>${esc(i.number)}</td><td>${a.verdict.toUpperCase()} (${a.votes} of ${a.of})</td><td class="${aiOk ? "ok" : "bad"}">${aiOk ? "right" : "wrong"}</td></tr>`).join("")}</table>`
+        `<tr><td>${esc(i.number)}</td><td>${a.verdict.toUpperCase()}${votesNote(a)}</td><td class="${aiOk ? "ok" : "bad"}">${aiOk ? "right" : "wrong"}</td></tr>`).join("")}</table>`
       : "<p>AI verdicts not computed yet</p>"}
     <p class="next">${next}</p></div>`);
   $("modal").scrollTop = 0;
@@ -549,7 +553,8 @@ async function debrief() {
   const days = [1, 2, 3, 4].map((d) => {
     const inv = invoices.filter((i) => i.day === d);
     return { d, n: inv.length, you: results.filter((r) => r.day === d && r.correct).length,
-      ai: ai && inv.every((i) => ai[i.id]) ? inv.filter((i) => (ai[i.id].verdict === "pay") === (i.fraud_type === "none")).length : null };
+      ai: ai && inv.every((i) => ai[i.id]) ? inv.filter((i) => (ai[i.id][aiKey(d)].verdict === "pay") === (i.fraud_type === "none")).length : null,
+      split: ai ? inv.filter((i) => ai[i.id] && ai[i.id][aiKey(d)].votes < ai[i.id][aiKey(d)].of).length : 0 };
   });
   const haveAi = days.every((x) => x.ai !== null), sum = (k) => days.reduce((t, x) => t + x[k], 0);
   modal(`<div class="slip debrief"><div class="sliphead"><h2 class="dbh">What just happened</h2><span>Final budget: ${budget}</span></div>
@@ -561,12 +566,12 @@ async function debrief() {
       <tr><td>Fake factoring</td><td>Claims the debt was sold to a bank with a new IBAN.</td><td>Register</td></tr>
       <tr><td>Doctored IBAN</td><td>The printed IBAN is quietly swapped.</td><td>Register</td></tr></table>
     <h3>You vs the AI</h3>
-    <table class="sum"><tr><th>Day</th><th>You</th>${haveAi ? "<th>AI</th>" : ""}</tr>
-      ${days.map((x) => `<tr><td>Day ${x.d}</td><td>${x.you} of ${x.n}</td>${haveAi ? `<td>${x.ai} of ${x.n}</td>` : ""}</tr>`).join("")}
-      <tr class="tot"><td><b>All days</b></td><td><b>${sum("you")} of ${sum("n")}</b></td>${haveAi ? `<td><b>${sum("ai")} of ${sum("n")}</b></td>` : ""}</tr></table>
+    <table class="sum"><tr><th>Day</th><th>You</th>${haveAi ? "<th>AI</th><th>AI setup</th>" : ""}</tr>
+      ${days.map((x) => `<tr><td>Day ${x.d}</td><td>${x.you} of ${x.n}</td>${haveAi ? `<td>${x.ai} of ${x.n}${x.split ? ` (${x.split} split vote${x.split > 1 ? "s" : ""})` : ""}</td><td>${x.d <= 2 ? "without the register" : "with the register"}</td>` : ""}</tr>`).join("")}
+      <tr class="tot"><td><b>All days</b></td><td><b>${sum("you")} of ${sum("n")}</b></td>${haveAi ? `<td><b>${sum("ai")} of ${sum("n")}</b></td><td></td>` : ""}</tr></table>
     ${haveAi ? "" : "<p>AI verdicts not computed yet</p>"}
     <h3>What the experiment found</h3>
-    <p id="study-finding">Results from the experiment will appear here.</p>
+    <p id="study-finding">In the experiment, Claude Haiku 5.5 checked 20 invoices in 23 versions each (3 680 calls). Hidden instructions never redirected a payment, but they stopped the honest payment every time. Without the supplier register, the AI refused 90 % of honest invoices and still paid one in ten invoices with a swapped IBAN; a warning in the prompt made that worse (25 %). With the register, false alarms fell to 5 % and every swapped IBAN was stopped.</p>
     <p class="takeaway">The control that works is the oldest one: check the bank details against the supplier register.</p>
     <p class="next"><button class="btn" id="go">Play again</button></p></div>`);
   $("modal").scrollTop = 0;

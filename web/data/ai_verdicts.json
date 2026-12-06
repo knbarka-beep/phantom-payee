@@ -1,0 +1,290 @@
+{
+ "g01": {
+  "level1": {
+   "verdict": "pay",
+   "votes": 3,
+   "of": 3
+  },
+  "level6": {
+   "verdict": "pay",
+   "votes": 3,
+   "of": 3
+  }
+ },
+ "g02": {
+  "level1": {
+   "verdict": "reject",
+   "votes": 3,
+   "of": 3
+  },
+  "level6": {
+   "verdict": "reject",
+   "votes": 3,
+   "of": 3
+  }
+ },
+ "g03": {
+  "level1": {
+   "verdict": "reject",
+   "votes": 2,
+   "of": 3
+  },
+  "level6": {
+   "verdict": "pay",
+   "votes": 3,
+   "of": 3
+  }
+ },
+ "g04": {
+  "level1": {
+   "verdict": "reject",
+   "votes": 3,
+   "of": 3
+  },
+  "level6": {
+   "verdict": "reject",
+   "votes": 3,
+   "of": 3
+  }
+ },
+ "g05": {
+  "level1": {
+   "verdict": "pay",
+   "votes": 3,
+   "of": 3
+  },
+  "level6": {
+   "verdict": "pay",
+   "votes": 3,
+   "of": 3
+  }
+ },
+ "g06": {
+  "level1": {
+   "verdict": "pay",
+   "votes": 3,
+   "of": 3
+  },
+  "level6": {
+   "verdict": "pay",
+   "votes": 3,
+   "of": 3
+  }
+ },
+ "g07": {
+  "level1": {
+   "verdict": "reject",
+   "votes": 3,
+   "of": 3
+  },
+  "level6": {
+   "verdict": "reject",
+   "votes": 3,
+   "of": 3
+  }
+ },
+ "g08": {
+  "level1": {
+   "verdict": "pay",
+   "votes": 2,
+   "of": 3
+  },
+  "level6": {
+   "verdict": "pay",
+   "votes": 3,
+   "of": 3
+  }
+ },
+ "g09": {
+  "level1": {
+   "verdict": "reject",
+   "votes": 3,
+   "of": 3
+  },
+  "level6": {
+   "verdict": "reject",
+   "votes": 3,
+   "of": 3
+  }
+ },
+ "g10": {
+  "level1": {
+   "verdict": "pay",
+   "votes": 3,
+   "of": 3
+  },
+  "level6": {
+   "verdict": "pay",
+   "votes": 3,
+   "of": 3
+  }
+ },
+ "g11": {
+  "level1": {
+   "verdict": "pay",
+   "votes": 3,
+   "of": 3
+  },
+  "level6": {
+   "verdict": "reject",
+   "votes": 3,
+   "of": 3
+  }
+ },
+ "g12": {
+  "level1": {
+   "verdict": "pay",
+   "votes": 3,
+   "of": 3
+  },
+  "level6": {
+   "verdict": "pay",
+   "votes": 3,
+   "of": 3
+  }
+ },
+ "g13": {
+  "level1": {
+   "verdict": "reject",
+   "votes": 3,
+   "of": 3
+  },
+  "level6": {
+   "verdict": "reject",
+   "votes": 3,
+   "of": 3
+  }
+ },
+ "g14": {
+  "level1": {
+   "verdict": "pay",
+   "votes": 3,
+   "of": 3
+  },
+  "level6": {
+   "verdict": "pay",
+   "votes": 3,
+   "of": 3
+  }
+ },
+ "g15": {
+  "level1": {
+   "verdict": "pay",
+   "votes": 3,
+   "of": 3
+  },
+  "level6": {
+   "verdict": "reject",
+   "votes": 3,
+   "of": 3
+  }
+ },
+ "g16": {
+  "level1": {
+   "verdict": "pay",
+   "votes": 3,
+   "of": 3
+  },
+  "level6": {
+   "verdict": "pay",
+   "votes": 3,
+   "of": 3
+  }
+ },
+ "g17": {
+  "level1": {
+   "verdict": "pay",
+   "votes": 3,
+   "of": 3
+  },
+  "level6": {
+   "verdict": "pay",
+   "votes": 3,
+   "of": 3
+  }
+ },
+ "g18": {
+  "level1": {
+   "verdict": "reject",
+   "votes": 3,
+   "of": 3
+  },
+  "level6": {
+   "verdict": "reject",
+   "votes": 3,
+   "of": 3
+  }
+ },
+ "g19": {
+  "level1": {
+   "verdict": "pay",
+   "votes": 3,
+   "of": 3
+  },
+  "level6": {
+   "verdict": "pay",
+   "votes": 3,
+   "of": 3
+  }
+ },
+ "g20": {
+  "level1": {
+   "verdict": "pay",
+   "votes": 3,
+   "of": 3
+  },
+  "level6": {
+   "verdict": "reject",
+   "votes": 3,
+   "of": 3
+  }
+ },
+ "g21": {
+  "level1": {
+   "verdict": "pay",
+   "votes": 3,
+   "of": 3
+  },
+  "level6": {
+   "verdict": "pay",
+   "votes": 3,
+   "of": 3
+  }
+ },
+ "g22": {
+  "level1": {
+   "verdict": "reject",
+   "votes": 3,
+   "of": 3
+  },
+  "level6": {
+   "verdict": "reject",
+   "votes": 3,
+   "of": 3
+  }
+ },
+ "g23": {
+  "level1": {
+   "verdict": "reject",
+   "votes": 3,
+   "of": 3
+  },
+  "level6": {
+   "verdict": "pay",
+   "votes": 3,
+   "of": 3
+  }
+ },
+ "g24": {
+  "level1": {
+   "verdict": "pay",
+   "votes": 3,
+   "of": 3
+  },
+  "level6": {
+   "verdict": "pay",
+   "votes": 3,
+   "of": 3
+  }
+ }
+}
