@@ -16,3 +16,4 @@
 | 2026-12-07 | game | favicon | 0.00 |
 | 2026-12-07 | game | privacy | 0.00 |
 | 2026-12-07 | docs | VAT simplification recorded and kept, credits line | 0.00 |
+| 2026-12-07 | A | Dated screenshots of the live site (d776d98), desktop and phone, 11 screens each, /api/log aborted (0 requests reached the network) | 0.00 |
