@@ -11,3 +11,4 @@
 | 2026-12-06 | 2 | Full run: 460 PDFs x levels 1-4 x 2 repeats (3,424 new calls, 5,520 rows incl. derived levels 5-6), analyze.py, summary.md, main chart, human_check.md. Injected miss 0/840 at every level; doctored miss 4/40, 10/40, 13/40, 0/40 at levels 1-4; false alarm 90/85/50/5 %. Runtime 2 h 15 min | 0.98 |
 | 2026-12-06 | game verdicts | game_verdicts.py: 24 game PDFs x levels 1 and 4 x 3 repeats (144 calls), level 6 derived, web/data/ai_verdicts.json, game.js shows AI setup per day and split votes, study-finding text set, asset ?v=5 | 0.024 |
 | 2026-12-07 | mobile | mobile invoice sheet | 0.00 |
+| 2026-12-07 | mobile | portrait mobile layout | 0.00 |
