@@ -8,31 +8,25 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
 <!-- ?v= busts stale cached copies when the files change; bump it on each release -->
-<link rel="stylesheet" href="style.css?v=8">
+<link rel="stylesheet" href="style.css?v=9">
 </head>
 <body>
 <main id="app">
-  <div id="sheetBar" hidden><button class="btn" id="sheetClose" type="button" aria-label="Close invoice">X</button><span id="barInfo"></span></div>
   <div id="wrap"><div id="stage"></div></div>
   <div id="cone" hidden></div>
   <div id="paperBox" aria-live="polite"></div>
   <div id="ledger" hidden></div>
   <div id="fx"></div>
-  <button id="tapHint" type="button" hidden>Tap the invoice</button>
+  <button class="btn" id="invClose" type="button" aria-label="Put the invoice back on the desk" hidden>X</button>
+  <div id="barInfo" hidden></div>
   <div id="card" role="status" hidden></div>
-  <div id="controls">
-    <button class="btn pay" id="cPay">Pay</button>
-    <button class="btn rej" id="cRej">Reject</button>
-    <button class="btn" id="cUv">UV lamp</button>
-    <button class="btn" id="cReg">Register</button>
-  </div>
   <p id="hint">P pay &middot; R reject &middot; U UV lamp &middot; L register &middot; any key or click skips an animation</p>
 </main>
 <div id="modal" hidden></div>
 <button id="snd" type="button" aria-label="Sound" aria-pressed="false"></button>
 <button id="menuBtn" type="button" aria-label="Menu (Esc)" hidden>&#9776;</button>
 <footer>Your decisions are stored anonymously to compare people with the AI.</footer>
-<script src="sprites.js?v=8"></script>
-<script src="game.js?v=8"></script>
+<script src="sprites.js?v=9"></script>
+<script src="game.js?v=9"></script>
 </body>
 </html>

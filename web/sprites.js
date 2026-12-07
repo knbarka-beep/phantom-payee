@@ -126,7 +126,7 @@ const SPR = (() => {
     "...2222c2222.",
     "...222222222.",
     "...bbbbbbbbb.",
-    ...Array(96).fill("...f1111111f."),
+    ...Array(300).fill("...f1111111f."), // long enough to reach the bottom of the portrait scene
   ];
   const hand = (mirror) => svg(rows(HAND.map((r) => (mirror ? [...r].reverse().join("") : r))));
 
@@ -159,8 +159,8 @@ const SPR = (() => {
     return svg(g);
   }
 
-  function desk() {
-    const W = 320, H = 124, g = grid(W, H, "4");
+  function desk(W = 320, H = 124) {
+    const g = grid(W, H, "4");
     let s = 7;
     const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
     for (let y = 0; y < H; y += 16) {

@@ -198,33 +198,31 @@ table.sum th, table.sum td { text-align: left; padding: 5px 6px; border-bottom: 
 #study-finding { font-style: italic; }
 .slip h2.dbh { font-size: 16px; margin: 0; color: var(--red); }
 
-/* ---------- phone: desk view is home, the invoice opens as a sheet, no hands ---------- */
-@media (max-width: 699px) {
-  #app { width: 100%; }
-  body { padding-top: 58px; }
+/* ---------- portrait phone: 180x320 arrangement of the desk scene; tap the paper to zoom it, tools stay on the desk ---------- */
+@media (max-width: 699px) and (orientation: portrait) {
+  body { padding-top: 58px; height: 100dvh; overflow: hidden; } /* 58 px: room for the sound and menu buttons */
+  footer, #hint { display: none; }
+  #app { margin: 0; width: 100%; }
   #wrap { margin: 0 auto; }
-  .hand, #cone, #hint, #fx, #paperBox, #controls { display: none !important; }
-  #lamp, #book, #stampPay, #stampRej { pointer-events: none; } /* scenery here: the sheet has the buttons */
+  #stage, #fx { width: 180px; height: calc(320px + var(--grow) * 1px); } /* --grow: extra desk on tall phones, set by fit() */
+  #redwash { width: 180px; height: 76px; }
+  /* tools: a 6 px larger hit area all round (>= 44 css px) and a pixel label underneath */
+  button.sp[data-l]::before { content: ""; position: absolute; inset: -6px; }
+  button.sp[data-l]::after { content: attr(data-l); position: absolute; left: 50%; top: 100%; margin-top: 2px; transform: translateX(-50%);
+    font: 5px/1 var(--pix); color: var(--gold); background: var(--navy); padding: 1px 1px 0; white-space: nowrap; pointer-events: none; }
   #deskPaper { cursor: pointer; }
-  #deskPaper svg { transform: scale(1.4); }
+  #deskPaper svg { transform: scale(1.3); }
   .waiting #deskPaper svg { animation: pulse 1.2s ease-in-out infinite; }
-  @keyframes pulse { 50% { transform: scale(1.65); } }
-  #tapHint { position: absolute; z-index: 6; left: 50%; top: calc(var(--s) * 150px); transform: translateX(-50%); white-space: nowrap;
-    font: 10px var(--pix); padding: 8px; color: var(--navy); background: var(--gold); border: 2px solid var(--paper); }
-
-  body.sheet { overflow: hidden; }
-  .sheet #app { position: fixed; inset: 0; z-index: 50; margin: 0; padding: 0 8px; display: flex; flex-direction: column; background: var(--navy); }
-  .sheet #wrap { position: absolute; opacity: 0; pointer-events: none; }
-  #sheetBar { flex: none; height: 58px; display: flex; align-items: center; gap: 12px; padding-right: 124px; font: 10px/1.8 var(--pix); white-space: pre; }
-  #sheetClose { padding: 8px 10px; }
-  .sheet #paperBox { display: block !important; flex: 1; min-height: 0; position: static; transform: none; width: auto; max-height: none; overflow: auto; overscroll-behavior: contain; filter: none; }
-  .sheet #paperBox.shake { animation: shake 160ms steps(1, end) 2; }
-  .paper { font-size: 14px; min-height: 100%; }
-  .sheet #controls { display: grid !important; flex: none; grid-template-columns: 1fr 1fr; gap: 10px; padding: 10px 0 12px; }
-  #controls .btn { font-size: 11px; padding: 14px 8px; }
-  .imprint.bigstamp { position: fixed; z-index: 60; font-size: 32px; background: var(--paper); white-space: nowrap; }
-  #ledger { position: fixed; z-index: 45; top: 58px; bottom: 0; left: 8px; right: 8px; width: auto; max-height: none; overscroll-behavior: contain; cursor: auto; }
+  @keyframes pulse { 50% { transform: scale(1.5); } }
+  /* the zoomed invoice and the register take the top 70 % of the scene and scroll inside */
+  #paperBox, #ledger { top: 0; left: calc(50% - var(--s) * 90px); transform: none; width: calc(var(--s) * 180px); height: calc(var(--s) * (226px + var(--grow) * 1px));
+    max-height: none; overscroll-behavior: contain; }
+  #paperBox.shake { animation: shake 160ms steps(1, end) 2; }
+  .paper { font-size: 14px; min-height: 100%; padding-top: 58px; } /* top padding: room for the X */
+  #ledger { cursor: auto; }
   #ledger .btn { position: sticky; bottom: 0; width: 100%; margin-top: 10px; }
+  #invClose { position: absolute; z-index: 32; top: 8px; right: calc(50% - var(--s) * 90px + 8px); width: 44px; height: 44px; padding: 0; box-shadow: 3px 3px 0 #000; }
+  #barInfo { position: fixed; top: 8px; left: 8px; z-index: 110; font: 10px/2 var(--pix); white-space: pre; }
 
   .slip:not(.debrief) table.sum th:nth-child(2), .slip:not(.debrief) table.sum td:nth-child(2) { display: none; }
   /* "Why" gets its own full-width line: as a column it has no room, and its long IBANs must wrap */
@@ -232,7 +230,7 @@ table.sum th, table.sum td { text-align: left; padding: 5px 6px; border-bottom: 
   .slip:not(.debrief) table.sum tr:has(> :nth-child(5)) > :not(:nth-child(5)) { border-bottom: 0; }
   .slip:not(.debrief) table.sum th:nth-child(5) { display: none; }
   .slip:not(.debrief) table.sum td:nth-child(5) { grid-column: 1 / -1; overflow-wrap: anywhere; }
-  #card { position: fixed; left: 8px; right: 8px; top: auto; bottom: 12px; } /* bottom, so the CFO stays visible */
+  #card { position: fixed; left: 8px; right: 8px; top: calc(58px + var(--s) * 80px); } /* over the trays: CFO and tools stay visible */
   #card::after { display: none; }
 }
 

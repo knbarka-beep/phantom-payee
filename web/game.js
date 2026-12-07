@@ -13,7 +13,8 @@ const grp = (i) => i.replace(/(.{4})/g, "$1 ").trim();
 const money = (n, cur) => n.toLocaleString("en-GB", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " " + cur;
 const dmy = (d) => d.split("-").reverse().join(".");
 const reduced = matchMedia("(prefers-reduced-motion: reduce)");
-const phone = matchMedia("(max-width: 699px)"); // desk view + tap-to-open invoice sheet
+// portrait phones get a 180x320 arrangement of the same scene; landscape phones keep the desktop one
+const phone = matchMedia("(max-width: 699px) and (orientation: portrait)");
 
 let suppliers, buyer, invoices, session, budget, results, day, queue, idx, used, timer, left;
 let state, dayOver, taken, budgetStart, out, uvOn, fast, skippedAt, scale = 3;
@@ -25,8 +26,17 @@ const sup = (id) => suppliers.find((s) => s.id === id);
 const has = (tool) => DAYS[day] && DAYS[day].tools.includes(tool);
 
 // Stage positions in logical pixels (stage is 320x180, scaled by an integer).
-const P = { inTray: [27, 61], desk: [145, 100], pay: [264, 61], reject: [264, 111], lRest: [90, 150], rRest: [222, 158],
+const PW = { inTray: [27, 61], desk: [145, 100], pay: [264, 61], reject: [264, 111], lRest: [90, 150], rRest: [222, 158],
   stampPay: [240, 158], stampRej: [260, 158], pad: [289, 152] };
+// Portrait (180x320): sprite spots, then the same named positions as PW. Wall on top, trays in the middle, tools at the bottom.
+const TALL = { desk: [0, 76], win: [4, 6], cfo: [28, 16], sill: [1, 53], kbd: [37, 51], cfoHands: [37, 47], mug: [74, 47], plate: [7, 47],
+  hud: [98, 4], clock: [156, 24], cal: [134, 40], alarm: [160, 48], sign: [98, 64],
+  inTray: [55, 80], cash: [6, 142], phone: [152, 146], trayPay: [4, 182], trayRej: [106, 182],
+  book: [6, 246], lamp: [52, 238], pad: [84, 260], stampPay: [116, 252], stampRej: [148, 252] };
+const PT = { inTray: [75, 83], desk: [75, 136], pay: [24, 185], reject: [126, 185], lRest: [24, 294], rRest: [150, 296],
+  stampPay: [116, 252], stampRej: [148, 252], pad: [87, 251] };
+const WIDE = {}; // desktop sprite spots, recorded by put()
+let P = PW;
 const handOn = ([x, y]) => [x + 9, y + 22];
 const handGrip = ([x, y]) => [x + 3, y + 4]; // hand over a stamp's handle
 
@@ -59,9 +69,14 @@ async function init() {
   $("snd").innerHTML = SPR.speaker(false);
   $("snd").onclick = () => { const on = SND.toggle(); $("snd").innerHTML = SPR.speaker(on); $("snd").setAttribute("aria-pressed", on); };
   $("menuBtn").onclick = openMenu;
-  $("tapHint").onclick = openSheet;
-  $("sheetClose").onclick = () => { closeSheet(); waiting(true); };
-  phone.addEventListener("change", () => { closeSheet(); if (state === "desk") settle(); cone(); }); // rotation
+  $("invClose").onclick = closeInvoice;
+  phone.addEventListener("change", () => { // rotation
+    layout(); fit();
+    if (state !== "desk") return;
+    const open = $("paperBox").style.visibility === "visible";
+    read(phone.matches && open); waiting(phone.matches && !open);
+    if (!open && !phone.matches) { state = "busy"; zoomIn().then(() => { if (!dayOver) state = "desk"; }); } // desktop has no closed-paper view
+  });
   reset(); fit(); startScreen();
 }
 
@@ -75,13 +90,13 @@ function reset() {
   $("stage").innerHTML = ""; $("fx").innerHTML = ""; $("card").hidden = true; $("cone").hidden = true; $("menuBtn").hidden = true;
   $("paperBox").innerHTML = ""; $("paperBox").style.visibility = "hidden"; $("ledger").hidden = true;
   $("wrap").classList.remove("shake");
-  closeSheet(); buildStage(); fit();
+  read(false); waiting(false); buildStage(); fit();
 }
 
 // ---------- scene ----------
 function put(id, x, y, html, label, parent = "stage") {
   const e = document.createElement(label ? "button" : "div");
-  e.id = id; e.className = "sp"; e.style.left = x + "px"; e.style.top = y + "px"; e.innerHTML = html;
+  e.id = id; e.className = "sp"; e.style.left = x + "px"; e.style.top = y + "px"; e.innerHTML = html; WIDE[id] = [x, y];
   if (label) { e.type = "button"; e.setAttribute("aria-label", label); }
   $(parent).append(e);
   return e;
@@ -112,25 +127,39 @@ function buildStage() {
   put("stampPay", ...P.stampPay, SPR.stamp("pay"), "Stamp PAID (P)").onclick = () => decide("pay");
   put("stampRej", ...P.stampRej, SPR.stamp("reject"), "Stamp REJECTED (R)").onclick = () => decide("reject");
   const dp = put("deskPaper", 0, 0, "");
-  dp.style.visibility = "hidden"; dp.onclick = openSheet;
+  dp.style.visibility = "hidden"; dp.onclick = openInvoice;
   put("handL", 0, 0, SPR.hand(true)).classList.add("hand");
   // the right hand and the carried stamp live in the fx layer, above the paper
   put("carry", 0, 0, "", null, "fx").hidden = true;
   put("handR", 0, 0, SPR.hand(false), null, "fx").classList.add("hand");
-  setPos($("handL"), P.lRest); setPos($("handR"), P.rRest);
+  Object.entries({ book: "REGISTER", lamp: "UV", stampPay: "PAY", stampRej: "REJECT" }).forEach(([id, l]) => ($(id).dataset.l = l)); // labels show on phones only
+  layout();
   drawCfo(); idle();
-  $("cPay").onclick = () => decide("pay"); $("cRej").onclick = () => decide("reject");
-  $("cUv").onclick = toggleUV; $("cReg").onclick = toggleLedger;
   $("ledger").onclick = (e) => { if (!phone.matches || e.target.closest(".btn")) toggleLedger(); };
 }
 const setPos = (el, [x, y], k = 1) => (el.style.transform = `translate(${x}px,${y}px)` + (k !== 1 ? ` scale(${k})` : ""));
+// desktop (320x180) or portrait (180x320) arrangement of the same sprites
+// Phones taller than 9:16 get a taller desk: trays and tools move down by `grow`, the middle row by half of it.
+let grow = 0;
+const sh = ([x, y]) => [x, y >= 176 ? y + grow : y > 76 ? y + Math.round(grow / 2) : y];
+function layout() {
+  const L = phone.matches ? TALL : WIDE;
+  for (const id in TALL) { const [x, y] = phone.matches ? sh(L[id]) : L[id]; $(id).style.left = x + "px"; $(id).style.top = y + "px"; }
+  $("desk").innerHTML = phone.matches ? SPR.desk(180, 244 + grow) : SPR.desk();
+  P = phone.matches ? Object.fromEntries(Object.entries(PT).map(([k, v]) => [k, sh(v)])) : PW;
+  setPos($("handL"), P.lRest); setPos($("handR"), P.rRest); setPos($("deskPaper"), P.desk);
+}
 
 function fit() {
-  scale = phone.matches // phones: fill the width exactly, integer steps would leave a tiny desk
-    ? Math.min(document.documentElement.clientWidth / 320, (innerHeight - 60) / 180)
+  // phones: fill the visible height (body is 100dvh, minus the 58 px button bar), integer steps would leave a tiny desk
+  scale = phone.matches
+    ? Math.min(document.documentElement.clientWidth / 180, (document.body.clientHeight - 58) / 320)
     : Math.max(1, Math.floor(Math.min(innerWidth / 320, (innerHeight - 56) / 180)));
-  $("app").style.setProperty("--s", scale);
-  $("wrap").style.width = 320 * scale + "px"; $("wrap").style.height = 180 * scale + "px";
+  const g = phone.matches ? Math.min(100, Math.max(0, Math.floor((document.body.clientHeight - 58) / scale) - 320)) : 0;
+  if (g !== grow) { grow = g; layout(); }
+  const [W, H] = phone.matches ? [180, 320 + grow] : [320, 180];
+  $("app").style.setProperty("--s", scale); $("app").style.setProperty("--grow", grow);
+  $("wrap").style.width = W * scale + "px"; $("wrap").style.height = H * scale + "px";
   $("stage").style.transform = $("fx").style.transform = `scale(${scale})`;
   $("fx").style.left = $("wrap").offsetLeft + "px"; $("fx").style.top = $("wrap").offsetTop + "px";
   const c = $("city");
@@ -229,7 +258,7 @@ function startScreen() {
   $("go").focus();
 }
 
-const TAP = "Tap the invoice on the desk to open it, then Pay or Reject.";
+const TAP = "Tap the invoice on the desk to read it, then tap the PAY or REJECT stamp. The UV lamp and the register sit on the desk too; X puts the invoice back.";
 function keysFor(d) {
   if (phone.matches) return TAP;
   return ["P = pay", "R = reject"].concat(DAYS[d].tools.includes("uv") ? ["U = UV lamp"] : [], DAYS[d].tools.includes("register") ? ["L = register"] : []).join(", ") + ". Or click the stamps and tools on the desk.";
@@ -240,8 +269,8 @@ function startDay(d) {
   $("deskPaper").style.visibility = $("paperBox").style.visibility = "hidden"; $("paperBox").innerHTML = ""; taken = false;
   state = "memo"; trays(); hud();
   $("win").innerHTML = SPR.windowFrame(d); $("cal").innerHTML = SPR.calendar(d);
-  $("lamp").hidden = $("cUv").hidden = !has("uv");
-  $("book").hidden = $("cReg").hidden = !has("register");
+  $("lamp").hidden = !has("uv");
+  $("book").hidden = !has("register");
   $("hand2").classList.remove("tick");
   modal(`<div class="daycard"><h2 class="dayno">DAY ${d}</h2>
     <div class="memo"><div class="memohead">MEMO<br>From: CFO<br>To: Accounts payable clerk</div><p id="type"></p><p class="keys" id="keys" hidden>${keysFor(d)}</p>
@@ -271,66 +300,36 @@ async function pullNext() {
   if (idx >= queue.length) return endDay();
   state = "busy"; used = new Set(); uvOn = false;
   $("lamp").innerHTML = SPR.lamp(false); closeLedger(); cone(); hud();
-  if (phone.matches) return arrive();
   const L = $("handL"), dp = $("deskPaper");
   await move(L, handOn(P.inTray), 260);
   dp.innerHTML = SPR.paper(); setPos(dp, P.inTray); dp.style.visibility = "visible"; taken = true; trays();
   await Promise.all([move(dp, P.desk, 320), move(L, handOn(P.desk), 320)]);
   if (dayOver) return;
   move(L, P.lRest, 300);
+  if (phone.matches) { fast = false; state = "desk"; return waiting(true); } // phones: it waits on the desk until tapped
   await zoomIn();
   if (dayOver) return;
-  fast = false; state = "desk"; settle();
+  fast = false; state = "desk";
 }
 
-// ---------- phones: the paper waits on the desk and opens as a full-screen sheet ----------
-async function arrive() {
-  const dp = $("deskPaper"), box = $("paperBox"), run = session;
-  box.innerHTML = invoiceHTML(queue[idx]); box.style.visibility = "visible";
-  dp.innerHTML = SPR.paper(); setPos(dp, P.inTray); dp.style.visibility = "visible"; taken = true; trays();
-  await move(dp, P.desk, 320);
-  if (dayOver || run !== session) return;
-  fast = false; state = "desk"; settle();
+// ---------- phones: tap the paper to zoom it up, X puts it back on the desk ----------
+function waiting(on) { document.body.classList.toggle("waiting", on); }
+function read(on) { document.body.classList.toggle("reading", on); $("invClose").hidden = $("barInfo").hidden = !on; }
+const away = () => phone.matches && !document.body.classList.contains("reading"); // tools act on the open invoice only
+async function openInvoice() {
+  if (!away() || state !== "desk" || paused) return;
+  state = "busy"; waiting(false);
+  await zoomIn();
+  if (dayOver) return;
+  fast = false; state = "desk"; read(true);
 }
-// where a waiting invoice lies: closed on the desk (phones) or zoomed open (desktop)
-function settle() {
-  const dp = $("deskPaper");
-  if (phone.matches) { dp.innerHTML = SPR.paper(); setPos(dp, P.desk); }
-  dp.style.visibility = phone.matches ? "visible" : "hidden";
-  waiting(phone.matches);
-}
-function waiting(on) { $("tapHint").hidden = !on; document.body.classList.toggle("waiting", on); }
-const away = () => phone.matches && !document.body.classList.contains("sheet"); // no deciding or tools from the desk view
-function openSheet() {
-  if (!phone.matches || state !== "desk" || paused) return;
-  waiting(false); document.body.classList.add("sheet"); $("sheetBar").hidden = false; hud(); $("paperBox").scrollTop = 0;
-}
-function closeSheet() {
-  waiting(false); document.body.classList.remove("sheet"); $("sheetBar").hidden = true; $("ledger").hidden = true;
-  $("paperBox").classList.remove("shake");
-  document.querySelector(".bigstamp")?.remove();
-}
-async function fileFromSheet(decision, i, fraud, correct) {
-  const run = session, stale = () => dayOver || run !== session; // clock ran out or restarted
-  slam(decision, i, fraud, correct);
-  $("app").insertAdjacentHTML("beforeend", `<div class="imprint bigstamp ${decision}">${decision === "pay" ? "PAID" : "REJECTED"}</div>`);
-  $("paperBox").classList.add("shake");
-  // a Web Animation as the 0.6 s hold, so the pause menu freezes it and a tap skips it
-  const hold = $("paperBox").animate([], { duration: 600 });
-  running.add(hold);
-  await hold.finished.catch(() => {});
-  running.delete(hold);
-  if (stale()) return;
-  closeSheet();
-  $("paperBox").style.visibility = "hidden"; $("paperBox").innerHTML = "";
-  const dp = $("deskPaper");
-  dp.innerHTML = SPR.paper(decision);
-  await move(dp, P[decision], 220);
-  if (stale()) return;
-  dp.style.visibility = "hidden"; out[decision]++;
-  idx++; taken = false; trays();
-  if (decision === "pay" && correct) coins();
-  pullNext();
+async function closeInvoice() {
+  if (away() || state !== "desk" || paused) return;
+  state = "busy"; read(false);
+  uvOn = false; cone(); closeLedger(); $("lamp").innerHTML = SPR.lamp(false);
+  await zoomOut();
+  if (dayOver) return;
+  fast = false; state = "desk"; waiting(true);
 }
 
 function logDecision(row) {
@@ -339,8 +338,9 @@ function logDecision(row) {
   } catch (e) {}
 }
 async function decide(decision) {
-  if (state !== "desk" || away() || performance.now() - skippedAt < 400) return;
-  state = "busy";
+  if (away()) return openInvoice();
+  if (state !== "desk" || performance.now() - skippedAt < 400) return;
+  state = "busy"; read(false);
   const i = queue[idx], fraud = i.fraud_type !== "none", pay = decision === "pay";
   const correct = pay !== fraud;
   budget += pay ? (fraud ? POINTS.payFraud : POINTS.payHonest) : (fraud ? POINTS.rejectFraud : POINTS.rejectHonest);
@@ -350,11 +350,10 @@ async function decide(decision) {
   hud();
   uvOn = false; cone(); closeLedger(); $("lamp").innerHTML = SPR.lamp(false);
   $("paper").classList.remove("uv");
-  if (phone.matches) return fileFromSheet(decision, i, fraud, correct);
 
   // About 1.1 s in total: pick up stamp, ink, slam, put back; meanwhile the left hand files the paper.
   const home = pay ? P.stampPay : P.stampRej, btn = $(pay ? "stampPay" : "stampRej"), S = $("carry"), R = $("handR");
-  const animated = $("fx").offsetParent !== null; // the fx layer is hidden on phones
+  const animated = $("fx").offsetParent !== null;
   if (animated) {
     S.innerHTML = SPR.stamp(decision);
     await move(R, handGrip(home), 150);
@@ -368,6 +367,7 @@ async function decide(decision) {
   }
   slam(decision, i, fraud, correct);
   if (animated) await moveBoth(S, R, [paperTarget()[0], paperTarget()[1] - 6], 70, 1.9);
+  if (phone.matches && reduced.matches) await new Promise((r) => later(r, 700)); // no movement: just let the mark be seen
 
   const putBack = animated
     ? moveBoth(S, R, home, 180).then(() => { S.hidden = true; btn.style.visibility = ""; return move(R, P.rRest, 200); })
@@ -383,11 +383,16 @@ async function decide(decision) {
   pullNext();
 }
 function paperTarget() {
-  const p = $("paper").getBoundingClientRect(), w = $("wrap").getBoundingClientRect();
+  const p = $(phone.matches ? "paperBox" : "paper").getBoundingClientRect(), w = $("wrap").getBoundingClientRect(); // phones: the visible part
   return [(p.left + p.width / 2 - w.left) / scale - 9, (p.top + p.height * 0.45 - w.top) / scale - 15];
 }
 function slam(decision, i, fraud, correct) {
-  if (!phone.matches) $("paper").insertAdjacentHTML("beforeend", `<div class="imprint ${decision}">${decision === "pay" ? "PAID" : "REJECTED"}</div>`);
+  $("paper").insertAdjacentHTML("beforeend", `<div class="imprint ${decision}">${decision === "pay" ? "PAID" : "REJECTED"}</div>`);
+  if (phone.matches) { // the paper scrolls in its own box: stamp the part in view, and shake the box too
+    const b = $("paperBox");
+    $("paper").lastElementChild.style.top = b.scrollTop + b.clientHeight * 0.45 + "px";
+    b.classList.remove("shake"); void b.offsetWidth; if (!reduced.matches) b.classList.add("shake");
+  }
   const w = $("wrap"); w.classList.remove("shake"); void w.offsetWidth; if (!reduced.matches) w.classList.add("shake");
   SND.play("thud");
   mood(correct ? "pleased" : "furious");
@@ -401,7 +406,7 @@ function coins() {
   if (reduced.matches) return;
   for (let k = 0; k < 3; k++) {
     const c = document.createElement("div");
-    c.className = "sp coin"; c.style.left = 14 + k * 7 + "px"; c.style.top = "112px"; c.style.animationDelay = k * 90 + "ms";
+    c.className = "sp coin"; c.style.left = parseInt($("cash").style.left) + 4 + k * 7 + "px"; c.style.top = $("cash").style.top; c.style.animationDelay = k * 90 + "ms";
     c.innerHTML = SPR.coin(); c.onanimationend = () => c.remove();
     $("stage").append(c);
   }
@@ -429,7 +434,7 @@ function feedback(i, fraud) {
     <p>${fraud ? "<b>CFO:</b> That payment just went to a fraudster. 50 off the budget." : `<b>${esc(name)}:</b> Invoice ${esc(i.number)} was correct! Expect a late fee.`}</p>
     <p class="miss">${missed(i)}</p>`;
   c.style.cssText = ""; c.hidden = false; cardAt = performance.now();
-  if (innerWidth >= 700) { // phones: CSS pins it to the top of the screen instead
+  if (!phone.matches) { // phones: CSS pins it over the middle of the desk instead
     const a = $("app").getBoundingClientRect(), pb = $("paperBox").getBoundingClientRect(), w = $("wrap");
     const left = w.offsetLeft + 3 * scale, phoneTop = w.offsetTop + 106 * scale;
     c.style.left = left + "px"; c.style.width = pb.left - a.left - 6 - left + "px";
@@ -447,7 +452,8 @@ function redAlarm() {
 
 // ---------- tools ----------
 function toggleUV() {
-  if (state !== "desk" || away() || !has("uv")) return;
+  if (away()) return openInvoice();
+  if (state !== "desk" || !has("uv")) return;
   used.add("uv"); uvOn = !uvOn;
   $("paper").classList.toggle("uv", uvOn);
   $("lamp").innerHTML = SPR.lamp(uvOn);
@@ -459,12 +465,15 @@ function cone() {
   const a = $("app").getBoundingClientRect(), l = $("lamp").getBoundingClientRect(), p = $("paperBox").getBoundingClientRect();
   const lx = l.left + l.width * 0.31 - a.left, ly = l.top + l.height * 0.24 - a.top;
   const x1 = p.left - a.left, y1 = p.top - a.top, x2 = p.right - a.left, y2 = p.bottom - a.top;
-  c.style.clipPath = `polygon(${lx}px ${ly}px, ${x1}px ${y1}px, ${x2}px ${y1}px, ${x2}px ${y2}px, ${x1}px ${y2}px)`;
+  c.style.clipPath = phone.matches // lamp below the paper: go round via the bottom-left corner so the shape stays simple
+    ? `polygon(${lx}px ${ly}px, ${x1}px ${y2}px, ${x1}px ${y1}px, ${x2}px ${y1}px, ${x2}px ${y2}px)`
+    : `polygon(${lx}px ${ly}px, ${x1}px ${y1}px, ${x2}px ${y1}px, ${x2}px ${y2}px, ${x1}px ${y2}px)`;
   c.hidden = false;
 }
 function closeLedger() { $("ledger").hidden = true; $("book").classList.remove("on"); }
 function toggleLedger() {
-  if (state !== "desk" || away() || !has("register")) return;
+  if (away()) return openInvoice();
+  if (state !== "desk" || !has("register")) return;
   used.add("register");
   const L = $("ledger");
   L.hidden = !L.hidden;
@@ -583,7 +592,7 @@ async function endDay() {
   if (dayOver) return;
   dayOver = true; clearInterval(timer); skip(); state = "summary"; $("menuBtn").hidden = true; $("card").hidden = true;
   $("hand2").classList.remove("tick");
-  $("paperBox").style.visibility = "hidden"; closeSheet(); closeLedger(); uvOn = false; cone();
+  $("paperBox").style.visibility = "hidden"; read(false); waiting(false); closeLedger(); uvOn = false; cone();
   const all = queue, done = new Map(results.filter((r) => r.day === day).map((r) => [r.id, r]));
   const ai = await fetch("data/ai_verdicts.json").then((r) => (r.ok ? r.json() : null)).catch(() => null);
   const aiLabel = day <= 2 ? "AI without the register" : "AI with the register";
