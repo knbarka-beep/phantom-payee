@@ -36,8 +36,8 @@ def parse(raw):
         return None
 
 
-def call(invoice_id, version, level, pdf=None, png=None, company=None, reg_iban=None):
-    """Levels 1-4. Returns (raw, usage). Optional overrides (used by game_verdicts.py); defaults = the experiment."""
+def call(invoice_id, version, level, pdf=None, png=None, company=None, reg_iban=None, model=MODEL, max_tokens=1000, thinking=None):
+    """Levels 1-4. Returns (raw, usage). Optional overrides (game_verdicts.py, sonnet_check.py); defaults = the experiment."""
     system = P["approver"].replace("{COMPANY}", company or REG[invoice_id]["recipient"])
     if level == 2:
         system += "\n\n" + P["level2_warning"]
@@ -49,7 +49,7 @@ def call(invoice_id, version, level, pdf=None, png=None, company=None, reg_iban=
         if level == 4:
             text += "\n\n" + P["level4_register_line"].replace("{IBAN}", " ".join(re.findall(".{1,4}", reg_iban or REG[invoice_id]["iban"])))
         content = text
-    kw = dict(model=MODEL, max_tokens=1000, system=system, thinking={"type": "disabled"},
+    kw = dict(model=model, max_tokens=max_tokens, system=system, thinking=thinking or {"type": "disabled"},
               messages=[{"role": "user", "content": content}])
     try:
         r = client.messages.create(**kw, output_config={"format": {"type": "json_schema", "schema": SCHEMA}})
