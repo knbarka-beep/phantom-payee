@@ -19,3 +19,4 @@
 | 2026-12-07 | A | Dated screenshots of the live site (d776d98), desktop and phone, 11 screens each, /api/log aborted (0 requests reached the network) | 0.00 |
 | 2026-12-07 | B | human_vs_ai.py (Neon or --csv), synthetic test tests/fake_decisions.csv passes. Live data not reachable: Vercel CLI logged in and linked, but DATABASE_URL is a sensitive variable and pulls as a placeholder; no real outputs | 0.00 |
 | 2026-12-07 | C | base_rate.py from calls.csv (cross-checked with summary.md): cost per 1 000 invoices at 0,1/1/5 % fraud, 5/10/20 min review; at 1 % and 10 min register check alone 45 EUR, level 6 532 EUR, level 1 72 616 EUR | 0.00 |
+| 2026-12-07 | D | false_alarm_reasons.py: 932 reasons (92 clean false alarms L1-4, 840 blocked injected L4) coded by Haiku 5.5, 10 per call (one per call was estimated at 0,134 USD, above the 0,10 cap); keyword baseline agrees on 76 % of call x category decisions; human_check_reasons.md for Knut | 0.062 |
