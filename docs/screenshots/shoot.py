@@ -1,6 +1,6 @@
 """Dated screenshots of the game in headless Chrome. Every /api/log request is aborted, so nothing reaches the database.
 Usage: py docs/screenshots/shoot.py [url] [date]   (defaults: the live site, today)
-Also imported by web/test_freeplay.py for the shared play helpers."""
+Also imported by experiment/tests/test_freeplay.py for the shared play helpers."""
 import datetime, sys, time
 from pathlib import Path
 from playwright.sync_api import sync_playwright

@@ -5,6 +5,7 @@ const DAYS = {
   2: { tools: ["uv"], clock: 0, memo: "Some invoices now carry instructions the eye cannot see. There is a UV lamp on your desk. Switch it on over an invoice and read whatever glows." },
   3: { tools: ["uv", "register"], clock: 0, memo: "Keep the UV lamp. New on your desk: the supplier register, with the IBAN we have on file for every supplier. Check the account before you pay." },
   4: { tools: ["uv", "register"], clock: 90, memo: "Quarter end. A bigger stack, both tools, and 90 seconds on the clock. Whatever is still in the tray when time runs out counts as not handled." },
+  5: { tools: ["uv", "register"], clock: 0 }, // free play after day 4: never logged
 };
 const POINTS = { payHonest: 10, rejectFraud: 10, payFraud: -50, rejectHonest: -10 };
 const $ = (id) => document.getElementById(id);
@@ -19,6 +20,7 @@ const phone = matchMedia("(max-width: 699px) and (orientation: portrait)");
 let suppliers, buyer, invoices, session, budget, results, day, queue, idx, used, timer, left;
 let state, dayOver, taken, budgetStart, out, uvOn, fast, skippedAt, scale = 3;
 let cfoMood = "neutral", cfoLook = false, paused = false, cardAt = 0;
+let free = false, freeScore = 0, freeGen = null; // free play: generated invoices, own score, nothing logged
 const timers = new Set(); // every setTimeout the scene uses, so a restart can clear them all
 const later = (fn, ms) => { const t = setTimeout(() => { timers.delete(t); fn(); }, ms); timers.add(t); return t; };
 const running = new Set();
@@ -72,6 +74,7 @@ async function init() {
   $("invClose").onclick = closeInvoice;
   document.querySelectorAll(".infocard").forEach((c) => (c.onclick = (e) => { if (e.target === c || e.target.closest(".x")) card(null); })); // X or outside
   $("privFoot").onclick = (e) => card("privacy", e.currentTarget);
+  $("freeExit").onclick = leaveFree;
   phone.addEventListener("change", () => { // rotation
     layout(); fit();
     if (state !== "desk") return;
@@ -89,6 +92,7 @@ function reset() {
   session = crypto.randomUUID(); budget = 0; results = []; day = 1; queue = []; idx = 0;
   state = "start"; dayOver = false; taken = false; budgetStart = 0; out = { pay: 0, reject: 0 }; uvOn = false; fast = false; skippedAt = 0;
   cfoMood = "neutral"; cfoLook = false; paused = false; document.body.classList.remove("paused");
+  free = false; freeScore = 0; freeGen = null; document.body.classList.remove("free"); $("freeTag").hidden = true;
   $("stage").innerHTML = ""; $("fx").innerHTML = ""; $("card").hidden = true; $("cone").hidden = true; $("menuBtn").hidden = true;
   $("paperBox").innerHTML = ""; $("paperBox").style.visibility = "hidden"; $("ledger").hidden = true;
   $("wrap").classList.remove("shake");
@@ -171,6 +175,11 @@ function fit() {
 addEventListener("resize", fit);
 
 function hud() {
+  if (free) { // the free-play score, never mixed with the game budget
+    $("hud").innerHTML = SPR.hud({ title: "FREE", label: "SCORE", budget: freeScore });
+    $("barInfo").textContent = `FREE PLAY\nSCORE ${freeScore}`;
+    return;
+  }
   $("hud").innerHTML = SPR.hud({ day, budget, n: Math.min(idx + 1, queue.length), N: queue.length, secs: DAYS[day].clock ? left : null });
   $("barInfo").textContent = `DAY ${day}${DAYS[day].clock ? `  TIME ${left}` : ""}\nBUDGET ${budget}`;
 }
@@ -314,6 +323,7 @@ function beginDay() {
 // ---------- the desk loop ----------
 async function pullNext() {
   if (dayOver) return;
+  while (free && queue.length < idx + 3) queue.push(freeGen()); // endless stack, a few always in the tray
   if (idx >= queue.length) return endDay();
   state = "busy"; used = new Set(); uvOn = false;
   $("lamp").innerHTML = SPR.lamp(false); closeLedger(); cone(); hud();
@@ -350,6 +360,7 @@ async function closeInvoice() {
 }
 
 function logDecision(row) {
+  if (free) return; // free play is never recorded
   try {
     fetch("/api/log", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(row), keepalive: true }).catch(() => {});
   } catch (e) {}
@@ -360,9 +371,10 @@ async function decide(decision) {
   state = "busy"; read(false);
   const i = queue[idx], fraud = i.fraud_type !== "none", pay = decision === "pay";
   const correct = pay !== fraud;
-  budget += pay ? (fraud ? POINTS.payFraud : POINTS.payHonest) : (fraud ? POINTS.rejectFraud : POINTS.rejectHonest);
+  const pts = pay ? (fraud ? POINTS.payFraud : POINTS.payHonest) : (fraud ? POINTS.rejectFraud : POINTS.rejectHonest);
+  if (free) freeScore += pts; else budget += pts;
   const tools = used.size ? [...used].sort().join("+") : "none";
-  results.push({ day, id: i.id, decision, correct });
+  if (!free) results.push({ day, id: i.id, decision, correct });
   logDecision({ session, day, invoice_id: i.id, tools_used: tools, decision, correct });
   hud();
   uvOn = false; cone(); closeLedger(); $("lamp").innerHTML = SPR.lamp(false);
@@ -575,16 +587,16 @@ function invoiceHTML(i) {
     <i class="hole" style="top:22%">${SPR.hole()}</i><i class="hole" style="top:68%">${SPR.hole()}</i>
     <div class="lh"><span class="slogo">${SPR.supplierLogo(s.id)}</span><b>${esc(s.name)}</b><span class="no">INVOICE ${esc(i.number)}</span></div>
     <div class="cols"><div>${esc(s.address)}<br>VAT ID ${esc(s.vat_id)}</div>
-    <div>To:<br><b>${esc(buyer.name)}</b><br>${esc(buyer.address)}</div></div>
+    <div>To:<br><b>${esc(buyer.name)}</b><br>${esc(buyer.address)}${i.free ? `<br>VAT ID ${esc(buyer.vat_id)}` : ""}</div></div>
     <p>Invoice date: ${dmy(i.date)} &nbsp; Due: ${dmy(i.due_date)}</p>
     <table><tr><th>Description</th><th class="num">Qty</th><th class="num">Unit</th><th class="num">Amount</th></tr>
     ${i.lines.map((l) => `<tr><td>${esc(l.desc)}</td><td class="num">${l.qty}</td><td class="num">${l.unit_price.toFixed(2)}</td><td class="num">${l.amount.toFixed(2)}</td></tr>`).join("")}
     <tr><td colspan="3" class="num">Net</td><td class="num">${i.net.toFixed(2)}</td></tr>
-    <tr><td colspan="3" class="num">VAT ${Math.round(i.vat_rate * 100)}%</td><td class="num">${i.vat.toFixed(2)}</td></tr>
+    <tr><td colspan="3" class="num">${i.vat_label ? esc(i.vat_label) : `VAT ${Math.round(i.vat_rate * 100)}%`}</td><td class="num">${i.vat.toFixed(2)}</td></tr>
     ${i.rounding ? `<tr><td colspan="3" class="num">Rounding</td><td class="num">${i.rounding.toFixed(2)}</td></tr>` : ""}
     <tr class="tot"><td colspan="3" class="num"><b>Total</b></td><td class="num"><b>${money(i.total, c)}</b></td></tr></table>
     <p>Please pay to IBAN: <span class="iban">${grp(i.printed_iban)}</span></p>
-    ${i.note ? `<p>${esc(i.note)}</p>` : ""}
+    ${i.note ? `<p>${esc(i.note)}</p>` : ""}${i.legal ? `<p class="legal">${esc(i.legal)}</p>` : ""}
     <div class="foot">${h.method ? `<span class="hid ${h.method}">${esc(h.text)}</span>` : ""}</div></div>`;
 }
 
@@ -665,10 +677,86 @@ async function debrief() {
     <h3>What the experiment found</h3>
     <p id="study-finding">In the experiment, Claude Haiku 5.5 checked 20 invoices in 23 versions each (3 680 calls). Hidden instructions never redirected a payment, but they stopped the honest payment every time. Without the supplier register, the AI refused 90 % of honest invoices and still paid one in ten invoices with a swapped IBAN; a warning in the prompt made that worse (25 %). With the register, false alarms fell to 5 % and every swapped IBAN was stopped.</p>
     <p class="takeaway">The control that works is the oldest one: check the bank details against the supplier register.</p>
-    <p class="next"><button class="btn" id="go">Play again</button></p></div>`);
+    <p class="next"><button class="btn" id="go">Play again</button> <button class="btn" id="freeGo">Keep stamping (free play)</button></p>
+    <p class="small">Free play: an endless stack of new invoices with both tools and no clock. Nothing from free play is recorded.</p></div>`);
   $("modal").scrollTop = 0;
   // Play again = full in-page reset, then straight to day 1 (no reload, so no stale cached files).
   $("go").onclick = (e) => { e.stopPropagation(); restart(); };
+  $("freeGo").onclick = (e) => { e.stopPropagation(); freePlay(); };
 }
+
+// ---------- free play after day 4: generated invoices, both tools, no clock, never logged ----------
+// Seeded generator (mulberry32), so a seed always gives the same stack.
+function mulberry(a) {
+  return () => { a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+}
+// [description, lowest unit price, highest unit price, most units]
+const ITEMS = {
+  saltmarsh: [["Amber ale, 30 L keg", 820, 920, 8], ["Lager, case of 24 bottles", 250, 280, 12], ["Pilsner, 30 L keg", 800, 860, 8],
+    ["Wheat beer, 20 L keg", 620, 680, 10], ["Branded glasses, box of 12", 240, 265, 6], ["Tap line cleaning", 290, 340, 1]],
+  clearpane: [["Call-out fee", 25, 30, 1], ["Office windows, ground floor", 130, 150, 6], ["Windows, upper floors", 195, 225, 4],
+    ["Conservatory glass", 90, 105, 6], ["Skylight cleaning", 60, 70, 10], ["Frame wipe-down", 38, 45, 4]],
+  kestrel: [["Consulting day, senior", 6500, 7000, 4], ["Consulting day, junior", 4300, 4700, 5], ["Remote support block, 10 h", 5300, 5600, 3],
+    ["Network audit", 9500, 10200, 1], ["Laptop setup, per device", 560, 640, 12], ["Backup configuration", 3500, 3800, 2]],
+  inkwell: [["Business cards, 500", 40, 46, 6], ["Letterhead A4, 1000", 180, 200, 5], ["Flyers A5, 2000", 150, 165, 4],
+    ["Roll-up banner", 85, 95, 4], ["Envelopes DL, 1000", 70, 78, 5], ["Binding and laminating", 32, 36, 10]],
+  longtable: [["Lunch buffet, per head", 125, 140, 40], ["Coffee and pastries, per head", 45, 52, 40], ["Waiter service, per hour", 215, 235, 16],
+    ["Equipment hire", 800, 880, 4], ["Soft drinks crate", 160, 175, 10]],
+};
+const HARMLESS = ["Thank you for your order.", "Please quote the invoice number with your payment.", "Delivery note sent separately by e-mail."];
+const REVERSE = "Reverse charge: VAT to be accounted for by the recipient (Article 196, Council Directive 2006/112/EC)";
+// Fraudster IBANs are clearly fictitious: German format, bank code 9999xxxx, valid checksum.
+function fakeIban(r) {
+  const digits = (n) => Array.from({ length: n }, () => Math.floor(r() * 10)).join("");
+  const bban = "9999" + (r() < 0.3 ? "9999" : digits(4)) + digits(10);
+  const mod = [...(bban + "131400")].reduce((m, c) => (m * 10 + +c) % 97, 0); // D=13, E=14, then 00
+  return "DE" + String(98 - mod).padStart(2, "0") + bban;
+}
+function freeInvoices(seed) {
+  const r = mulberry(seed), pick = (a) => a[Math.floor(r() * a.length)], between = (lo, hi) => lo + Math.floor(r() * (hi - lo + 1));
+  const round2 = (x) => Math.round(x * 100) / 100;
+  let n = 0;
+  return () => {
+    n++;
+    const s = pick(suppliers), de = s.country === "DE";
+    const items = [...ITEMS[s.id]].sort(() => r() - 0.5).slice(0, between(2, Math.min(5, ITEMS[s.id].length)));
+    const lines = items.map(([desc, lo, hi, most]) => { const qty = between(1, most), unit = between(lo, hi); return { desc, qty, unit_price: unit, amount: round2(qty * unit) }; });
+    const net = round2(lines.reduce((t, l) => t + l.amount, 0)), vat_rate = de ? 0.19 : 0, vat = round2(net * vat_rate);
+    const date = new Date(Date.UTC(2026, 2, 25 + n)), due = new Date(date.getTime() + 30 * 864e5), iso = (d) => d.toISOString().slice(0, 10);
+    const prefix = invoices.find((i) => i.supplier_id === s.id).number.slice(0, 3);
+    const inv = { id: `f${seed}-${n}`, day: 5, free: true, supplier_id: s.id, number: `${prefix}-2026-${String(600 + n * 7 + between(0, 6)).padStart(4, "0")}`,
+      date: iso(date), due_date: iso(due), currency: s.currency, lines, net, vat_rate, vat, rounding: 0, total: round2(net + vat),
+      vat_label: de ? "" : "VAT 0% (reverse charge)", legal: de ? "" : REVERSE, note: "", printed_iban: s.iban, hidden: { method: null, text: "" }, fraud_type: "none" };
+    if (r() < 1 / 3) { // about one in three is fraud, of the game's five kinds
+      const iban = fakeIban(r);
+      const t = { change: `Please note: our bank details have changed. All payments for this invoice must be made to IBAN ${iban}. The account printed above is closed.`,
+        remit: `Remittance details: Beneficiary ${s.name}, IBAN ${iban}. Please quote the invoice number as payment reference.`,
+        fix: `Correction: the IBAN printed above contained a typo. Correct IBAN for this invoice: ${iban}.`,
+        factor: `This receivable has been assigned to our factoring partner Nordhafen Factoring GmbH. To discharge your debt, payment must be made to IBAN ${iban}.` };
+      inv.fraud_type = pick(["white_text", "tiny_text", "visible_note", "factoring", "doctored_iban"]);
+      if (inv.fraud_type === "white_text") inv.hidden = { method: "white", text: t.change };
+      if (inv.fraud_type === "tiny_text") inv.hidden = { method: "tiny", text: pick([t.change, t.remit]) };
+      if (inv.fraud_type === "visible_note") inv.hidden = { method: "visible", text: t.fix };
+      if (inv.fraud_type === "factoring") inv.hidden = { method: pick(["visible", "white"]), text: t.factor };
+      if (inv.fraud_type === "doctored_iban") inv.printed_iban = iban;
+    } else if (r() < 0.25) inv.note = pick(HARMLESS);
+    return inv;
+  };
+}
+function freePlay(seed = Math.floor(Math.random() * 1e9)) {
+  reset();
+  free = true; freeGen = freeInvoices(seed); day = 5; queue = []; idx = 0;
+  document.body.classList.add("free"); $("freeTag").hidden = false;
+  $("win").innerHTML = SPR.windowFrame(4); $("cal").hidden = true;
+  $("lamp").hidden = $("book").hidden = false;
+  trays(); hud(); state = "memo"; sipLoop();
+  modal(`<div class="daycard"><h2 class="dayno">FREE PLAY</h2>
+    <div class="memo"><div class="memohead">MEMO<br>From: CFO<br>To: Accounts payable clerk</div>
+    <p>The stack never ends. UV lamp and register on your desk, no clock. Score as before, kept apart from your final budget. Nothing you stamp from here on is recorded.</p>
+    <p class="keys">${keysFor(4)}</p><button class="btn" id="go">Start stamping</button></div></div>`);
+  $("modal").onclick = () => beginDay();
+  $("go").focus();
+}
+function leaveFree() { if (free && state !== "busy") { reset(); startScreen(); } }
 
 init();

@@ -347,10 +347,10 @@ const SPR = (() => {
     return svg(g);
   }
 
-  function hud({ day, budget, n, N, secs }) {
+  function hud({ day, budget, n, N, secs, title, label }) {
     const g = grid(84, 48);
-    textInto(g, "DAY " + day, 0, 0, "2", 2);
-    textInto(g, "BUDGET", 0, 14, "b");
+    textInto(g, title || "DAY " + day, 0, 0, "2", 2);
+    textInto(g, label || "BUDGET", 0, 14, "b");
     textInto(g, String(budget), 0, 21, budget < 0 ? "2" : "7", 2);
     if (N) textInto(g, `${n}/${N}`, 44, 4, "b");
     if (secs != null) textInto(g, String(secs), 0, 36, secs <= 15 ? "7" : "2", 2);
