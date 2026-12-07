@@ -1,3 +1,4 @@
+@font-face { font-family: "Press Start 2P"; src: url("fonts/PressStart2P-Regular.woff2") format("woff2"); font-display: swap; } /* self-hosted, OFL: fonts/OFL.txt */
 :root {
   --navy: #141a2e; --paper: #efe6cc; --wood: #7d4f2c; --woodd: #4e2f1b; --em: #1f9d63; --emd: #146b43;
   --gold: #f0b429; --red: #b52a34; --uv: #9b4dff; --grey: #9aa3b5; --greyd: #3d4457; --slate: #2a3552; --ink: #1b1b1b;
@@ -96,10 +97,14 @@ body.paused *, body.paused *::before, body.paused *::after { animation-play-stat
 .press:focus-visible { outline: 3px solid var(--uv); }
 .panel { background: var(--navy); border: 3px solid var(--slate); padding: 10px 16px; margin: 12px auto 0; max-width: 600px; }
 .panel p { margin: 6px 0; font-size: 15px; }
-#howto { position: fixed; inset: 0; z-index: 120; background: rgba(20, 26, 46, .95); display: flex; overflow: auto; padding: 24px 16px; overscroll-behavior: contain; }
-#howto .slip { position: relative; max-width: 600px; font-size: 15px; }
-#howto h2 { margin: 0 52px 12px 0; min-height: 40px; } /* clears the X */
-#howto .x { position: absolute; top: 10px; right: 10px; width: 44px; height: 44px; padding: 0; }
+.infocard { position: fixed; inset: 0; z-index: 120; background: rgba(20, 26, 46, .95); display: flex; overflow: auto; padding: 24px 16px; overscroll-behavior: contain; }
+.infocard .slip { position: relative; max-width: 600px; font-size: 15px; }
+.infocard .slip h2 { margin: 0 52px 12px 0; min-height: 40px; } /* clears the X */
+.infocard a { color: inherit; }
+.infocard .x { position: absolute; top: 10px; right: 10px; width: 44px; height: 44px; padding: 0; }
+.link { font: 10px var(--pix); color: var(--grey); background: none; border: 0; padding: 0 8px; min-height: 44px; text-decoration: underline; cursor: pointer; }
+.link:focus-visible { outline: 3px solid var(--uv); }
+footer .link { font: inherit; min-height: 0; padding: 0 2px; }
 .panel .small { font-size: 12px; color: var(--grey); }
 
 /* ---------- readable paper ---------- */

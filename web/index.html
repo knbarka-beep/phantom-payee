@@ -7,11 +7,8 @@
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="theme-color" content="#141a2e">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
 <!-- ?v= busts stale cached copies when the files change; bump it on each release -->
-<link rel="stylesheet" href="style.css?v=10">
+<link rel="stylesheet" href="style.css?v=11">
 </head>
 <body>
 <main id="app">
@@ -26,8 +23,8 @@
   <p id="hint">P pay &middot; R reject &middot; U UV lamp &middot; L register &middot; any key or click skips an animation</p>
 </main>
 <div id="modal" hidden></div>
-<div id="howto" role="dialog" aria-modal="true" aria-labelledby="howtoH" hidden><div class="slip">
-  <button class="btn x" id="howtoX" type="button" aria-label="Close">X</button>
+<div id="howto" class="infocard" role="dialog" aria-modal="true" aria-labelledby="howtoH" hidden><div class="slip">
+  <button class="btn x" type="button" aria-label="Close">X</button>
   <h2 id="howtoH">HOW TO PLAY</h2>
   <p>You are the new accounts payable clerk at Brightwater Logistics GmbH. Every day a stack of supplier invoices lands on your desk.</p>
   <p>Pick up the invoice on the desk and read it. Scroll if it does not fit.<br>Stamp PAY if the invoice should be paid. Stamp REJECT if something is wrong.<br>Most invoices are honest. Some are fraud.<br>New tools arrive on day 2 and day 3. Day 4 is against the clock.</p>
@@ -38,8 +35,19 @@
 </div></div>
 <button id="snd" type="button" aria-label="Sound" aria-pressed="false"></button>
 <button id="menuBtn" type="button" aria-label="Menu (Esc)" hidden>&#9776;</button>
-<footer>Your decisions are stored anonymously to compare people with the AI.</footer>
-<script src="sprites.js?v=10"></script>
-<script src="game.js?v=10"></script>
+<div id="privacy" class="infocard" role="dialog" aria-modal="true" aria-labelledby="privacyH" hidden><div class="slip">
+  <button class="btn x" type="button" aria-label="Close">X</button>
+  <h2 id="privacyH">PRIVACY</h2>
+  <p>Rubber Stamp is a student project for the course AI in Accounting and Business at the University of Southern Denmark (SDU), made by Knut Barka.</p>
+  <p>What is stored: for each invoice you stamp, a random session number made in your browser, the day, the invoice, which tools you used, your decision and whether it was correct.</p>
+  <p>What is not stored: your name, your IP address, your device or any cookies. The site uses no cookies and no tracking.</p>
+  <p>Why: to compare people's decisions with an AI's decisions on the same invoices. Results are only reported as totals.</p>
+  <p>Where: the site is hosted by Vercel and the data is kept in a Neon Postgres database in Frankfurt. The decisions will be deleted after the course exam, by 31 March 2027.</p>
+  <p>Questions: open an issue at <a href="https://github.com/knbarka-beep/phantom-payee/issues" target="_blank" rel="noopener">github.com/knbarka-beep/phantom-payee</a>.</p>
+  <p>All companies, people, invoices and bank account numbers in the game are fictional. Any resemblance to real companies or accounts is coincidental.</p>
+</div></div>
+<footer>Your decisions are stored anonymously to compare people with the AI. <button class="link" id="privFoot" type="button">Privacy</button></footer>
+<script src="sprites.js?v=11"></script>
+<script src="game.js?v=11"></script>
 </body>
 </html>
