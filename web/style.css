@@ -227,6 +227,11 @@ table.sum th, table.sum td { text-align: left; padding: 5px 6px; border-bottom: 
   #ledger .btn { position: sticky; bottom: 0; width: 100%; margin-top: 10px; }
 
   .slip:not(.debrief) table.sum th:nth-child(2), .slip:not(.debrief) table.sum td:nth-child(2) { display: none; }
+  /* "Why" gets its own full-width line: as a column it has no room, and its long IBANs must wrap */
+  .slip:not(.debrief) table.sum tr:has(> :nth-child(5)) { display: grid; grid-template-columns: repeat(3, 1fr); }
+  .slip:not(.debrief) table.sum tr:has(> :nth-child(5)) > :not(:nth-child(5)) { border-bottom: 0; }
+  .slip:not(.debrief) table.sum th:nth-child(5) { display: none; }
+  .slip:not(.debrief) table.sum td:nth-child(5) { grid-column: 1 / -1; overflow-wrap: anywhere; }
   #card { position: fixed; left: 8px; right: 8px; top: auto; bottom: 12px; } /* bottom, so the CFO stays visible */
   #card::after { display: none; }
 }
