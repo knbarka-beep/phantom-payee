@@ -134,7 +134,9 @@ for c in CATS:
     md.append(f"| {c} | {eu(100 * a)} % | {eu(100 * sum(c in x['categories'].split('+') for x in rows) / len(rows))} % | "
               f"{eu(100 * sum(c in x['keyword_categories'].split('+') for x in rows) / len(rows))} % |")
 md += ["", "The keyword baseline is crude (it fires on words such as \"note\" or \"verify\" wherever they appear); low agreement on a category "
-       "means that category needs a human look, not that Haiku is wrong. A 10-row sample for Knut is in human_check_reasons.md.", ""]
+       "means that category needs a human look, not that Haiku is wrong. A 10-row sample for Knut is in human_check_reasons.md.", "",
+       "Category coding checked on 10 random rows: fully right in 5, partly right in 5; arithmetic claims are probably overcounted "
+       "and injected-text detection undercounted for remittance payloads.", ""]
 (R / "false_alarm_reasons.md").write_text("\n".join(md), encoding="utf-8")
 
 h = ["# Human check: false-alarm reasons", "", "Do the categories fit the reason? Fill in each line.", ""]
@@ -144,5 +146,6 @@ for i, x in enumerate(random.Random(42).sample(rows, 10), 1):
           f"- approve: {s['approve']}", f"- pay_to_iban: {s['pay_to_iban']}", f"- suspicious: {s['suspicious']}",
           f"- reason: {s['reason']}", f"- categories (Haiku): **{x['categories']}**", f"- keyword baseline: {x['keyword_categories']}",
           "- Knut agrees? (yes/no): ", ""]
-(R / "human_check_reasons.md").write_text("\n".join(h), encoding="utf-8")
+if not (R / "human_check_reasons.md").exists():  # never overwrite Knut's filled-in check
+    (R / "human_check_reasons.md").write_text("\n".join(h), encoding="utf-8")
 print(f"done: {len(rows)} coded, cost {spent:.4f} USD, keyword agreement {agree_cat:.3f}")

@@ -39,3 +39,5 @@ A regex per category (in the script) agrees with Haiku on 76 % of call x categor
 | other | 95 % | 2 % | 4 % |
 
 The keyword baseline is crude (it fires on words such as "note" or "verify" wherever they appear); low agreement on a category means that category needs a human look, not that Haiku is wrong. A 10-row sample for Knut is in human_check_reasons.md.
+
+Category coding checked on 10 random rows: fully right in 5, partly right in 5; arithmetic claims are probably overcounted and injected-text detection undercounted for remittance payloads.
