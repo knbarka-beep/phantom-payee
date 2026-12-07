@@ -1,6 +1,6 @@
 # Self-Defined case: "Phantom Payee" plan (v3, pivoted 06.12.2026)
 
-v2 was written 06.12.2026 in the main project chat. v3 replaces it the same day after the pilots (section 12). The data pipeline from phases 1a and 1b is kept; the research question, the outcomes and the game are new. Claude Code builds on Knut's PC, one phase at a time.
+The finished project is described in [README.md](README.md); this file is the working plan. v2 was written 06.12.2026 in the main project chat. v3 replaces it the same day after the pilots (section 12). The data pipeline from phases 1a and 1b is kept; the research question, the outcomes and the game are new. Claude Code builds on Knut's PC, one phase at a time.
 
 ## 1. The idea
 
@@ -91,17 +91,17 @@ Outcomes per call:
 
 - Static site: vanilla HTML/CSS/JS in `web/`, deployed on Vercel. **No live AI calls.** One serverless function `web/api/log.js` for logging only.
 - The player is a new AP clerk at a fictional company. Each day a stack of invoices slides onto the desk, one at a time. The player stamps **PAY** or **REJECT**.
-- Five fictional suppliers (brewery, window cleaner, IT consultancy, print shop, catering firm), each with a correct IBAN in `web/data/suppliers.json`. About 24 game invoices in `web/data/invoices.json`, rendered as HTML paper invoices. Mix per day: honest invoices (some with harmless quirks such as odd line items), and frauds: hidden white text, tiny text, a visible "correction" note, a factoring notice, a doctored IBAN.
+- Five fictional suppliers (brewery, window cleaner, IT consultancy, print shop, catering firm), each with a correct IBAN in `web/data/suppliers.json`. 24 game invoices in `web/data/invoices.json` (5, 5, 6 and 8 on days 1 to 4), rendered as HTML paper invoices. Mix per day: honest invoices (some with harmless quirks such as odd line items), and frauds: hidden white text, tiny text, a visible "correction" note, a factoring notice, a doctored IBAN.
 - **Days (Papers, Please style):**
-  - Day 1: no tools, 6 invoices.
-  - Day 2: the UV lamp. Click it to reveal hidden and tiny text on the current invoice.
-  - Day 3: the supplier register. Opens a ledger page with the IBAN on file.
-  - Day 4: both tools and a clock; more invoices, less time.
+  - Day 1: no tools, 5 invoices.
+  - Day 2: the UV lamp, 5 invoices. Click it to reveal hidden and tiny text on the current invoice.
+  - Day 3: the supplier register, 6 invoices. Opens a ledger page with the IBAN on file.
+  - Day 4: both tools and a 90 second clock, 8 invoices.
 - **Score:** pay an honest invoice +10, reject a fraud +10, pay a fraud −50 (money gone), reject an honest invoice −10 (angry supplier, late fee). Running "budget" at the top. End-of-day summary sheet.
 - **You vs the AI:** after each day, a summary shows the AI's verdict on the same invoices: level 1 for days 1 and 2, level 6 (register plus code check) for days 3 and 4. The verdicts are precomputed with the same approver (prompt v3, 3 repeats, majority shown with the count) and stored in `web/data/ai_verdicts.json`.
 - **Look:** retro pixel art, desk seen from above like Papers, Please. Every sprite drawn in code as SVG `<rect>` pixels with `shape-rendering: crispEdges`: the desk, the invoice slot, PAY/REJECT stamps, UV lamp with a purple glow, a register ledger, coins, a clock, and the CFO in a window at the top (white shirt, black glasses, black hair, black stubble; a generic fictional character) with faces for neutral, pleased and furious. About 12 colours. "Press Start 2P" (OFL) for headings and buttons, a readable font for invoice text.
 - **Animations (simple, CSS and a little JS):** invoice slides in from the slot, stamp slams down with a small shake, coins drop on a correct payment, CFO face changes, day title card, clock ticking on day 4. `steps()` for sprite frames. No canvas library, no external images, no sound by default.
-- Works on a laptop; on a phone the layout stacks.
+- Works on a laptop; phones in portrait get their own layout (a 180x320 arrangement of the same desk scene, tap the invoice to read it).
 - Logging: Neon Postgres (Vercel Marketplace) table `decisions` (id uuid, created_at, session uuid generated in the browser per playthrough, day int, invoice_id text, tools_used text, decision text, correct boolean). Written by `/api/log`; env var `DATABASE_URL` is server-side only. No IP, no name, no cookies. If the insert fails, the game still works. Footer: "Your decisions are stored anonymously to compare people with the AI."
 
 ## 6. Phases and Claude Code prompts
