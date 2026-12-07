@@ -12,3 +12,4 @@
 | 2026-12-06 | game verdicts | game_verdicts.py: 24 game PDFs x levels 1 and 4 x 3 repeats (144 calls), level 6 derived, web/data/ai_verdicts.json, game.js shows AI setup per day and split votes, study-finding text set, asset ?v=5 | 0.024 |
 | 2026-12-07 | mobile | mobile invoice sheet | 0.00 |
 | 2026-12-07 | mobile | portrait mobile layout | 0.00 |
+| 2026-12-07 | mobile | how-to-play modal | 0.00 |
