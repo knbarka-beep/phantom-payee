@@ -17,3 +17,4 @@
 | 2026-12-07 | game | privacy | 0.00 |
 | 2026-12-07 | docs | VAT simplification recorded and kept, credits line | 0.00 |
 | 2026-12-07 | A | Dated screenshots of the live site (d776d98), desktop and phone, 11 screens each, /api/log aborted (0 requests reached the network) | 0.00 |
+| 2026-12-07 | B | human_vs_ai.py (Neon or --csv), synthetic test tests/fake_decisions.csv passes. Live data not reachable: Vercel CLI logged in and linked, but DATABASE_URL is a sensitive variable and pulls as a placeholder; no real outputs | 0.00 |
