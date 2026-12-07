@@ -266,10 +266,13 @@ function startScreen() {
 }
 
 // How to play / Privacy cards: reading one starts nothing and logs nothing. card(null) closes.
-let cardFrom = null;
+// During play a card pauses the clock like the Esc menu, and only lifts a pause it took itself.
+let cardFrom = null, cardPaused = false;
 function card(id, from) {
   document.querySelectorAll(".infocard").forEach((c) => (c.hidden = c.id !== id));
   if (id) { cardFrom = from; $(id).querySelector(".x").focus(); } else cardFrom?.focus();
+  if (id && !paused && (state === "desk" || state === "busy")) { cardPaused = true; freeze(true); }
+  if (!id && cardPaused) { cardPaused = false; freeze(false); }
 }
 const TAP = "Tap the invoice on the desk to read it, then tap the PAY or REJECT stamp. The UV lamp and the register sit on the desk too; X puts the invoice back.";
 function keysFor(d) {
@@ -523,8 +526,7 @@ const ABOUT = `<h3>About</h3>
   <p>Rubber Stamp is a short game about payment fraud on supplier invoices. You play an accounts payable clerk for four days; an AI model was given the very same invoices, so at the end you can compare your calls with its. Your decisions are logged anonymously under a random session id (invoice, tools used, decision); nothing that identifies you is collected.</p>`;
 function openMenu() {
   if (paused || (state !== "desk" && state !== "busy")) return;
-  paused = true; document.body.classList.add("paused");
-  running.forEach((a) => a.pause());
+  freeze(true);
   $("card").hidden = true;
   menu("main");
   $("modal").onclick = (e) => {
@@ -545,10 +547,10 @@ function menu(page) {
   }[page]}</div>`);
   $("modal").querySelector("button").focus();
 }
+function freeze(on) { paused = on; document.body.classList.toggle("paused", on); running.forEach((a) => (on ? a.pause() : a.play())); }
 function resume() {
   if (!paused) return;
-  paused = false; document.body.classList.remove("paused");
-  running.forEach((a) => a.play());
+  freeze(false);
   $("modal").hidden = true; $("modal").onclick = null;
 }
 function restart() { reset(); state = "summary"; startDay(1); }
