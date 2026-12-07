@@ -1,0 +1,11 @@
+group,day,tool,n_decisions,share_used,n_with,accuracy_with,n_without,accuracy_without
+complete,2,uv,15,1.0,15,1.0,0,
+complete,3,uv,18,0.7778,14,0.8571,4,0.75
+complete,3,register,18,1.0,18,0.8333,0,
+complete,4,uv,22,0.6364,14,0.9286,8,0.75
+complete,4,register,22,0.7727,17,0.8824,5,0.8
+incomplete,2,uv,0,,0,,0,
+incomplete,3,uv,0,,0,,0,
+incomplete,3,register,0,,0,,0,
+incomplete,4,uv,0,,0,,0,
+incomplete,4,register,0,,0,,0,

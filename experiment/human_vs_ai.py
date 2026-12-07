@@ -5,7 +5,7 @@ session, day, invoice_id, tools_used, decision, correct, created_at).
     py human_vs_ai.py --csv export.csv
 Only rows after 2026-12-07 10:29:00 UTC count. A session is complete if it has decisions on day 4.
 Writes results/human/: per_invoice.csv, per_day.csv, tools.csv, summary.md, human_vs_ai.png/.svg"""
-import argparse, csv, json
+import argparse, csv, json, re
 from collections import defaultdict
 from datetime import datetime, timezone
 from pathlib import Path
@@ -16,6 +16,19 @@ CUTOFF = datetime(2026, 12, 7, 10, 29, tzinfo=timezone.utc)
 TOOLS = {1: "none", 2: "UV lamp", 3: "UV lamp + register", 4: "UV lamp + register + 90 s clock"}
 AI_SHOWN = lambda d: "level1" if d <= 2 else "level6"  # as game.js: register-less AI on days 1-2, register + code check on 3-4
 AI_LABEL = {"level1": "level 1 (no register)", "level6": "level 6 (register + code check)"}
+
+
+def ts(v):
+    """datetime from a DB value or an ISO string, incl. Neon's export '2026-12-07 10:55:07.66767+00' (short offset,
+    fewer than 6 microsecond digits) that fromisoformat before Python 3.11 rejects. Naive = UTC."""
+    if not isinstance(v, datetime):
+        m = re.fullmatch(r"(\d{4}-\d\d-\d\d)[T ](\d\d:\d\d:\d\d)(?:\.(\d+))?\s*(Z|[+-]\d\d(?::?\d\d)?)?", str(v).strip())
+        if not m:
+            raise ValueError(f"unparsed timestamp: {v!r}")
+        d, t, frac, tz = m.groups()
+        tz = "+00:00" if tz in (None, "Z") else tz[:3] + ":" + (tz[3:].lstrip(":") or "00")
+        v = datetime.fromisoformat(f"{d}T{t}.{(frac or '0')[:6].ljust(6, '0')}{tz}")
+    return v if v.tzinfo else v.replace(tzinfo=timezone.utc)
 
 
 def load(a):
@@ -30,10 +43,7 @@ def load(a):
             rows = [dict(zip([d.name for d in cur.description], r)) for r in cur.fetchall()]
     out = []
     for r in rows:
-        t = r["created_at"] if isinstance(r["created_at"], datetime) else datetime.fromisoformat(str(r["created_at"]).replace("Z", "+00:00"))
-        if t.tzinfo is None:
-            t = t.replace(tzinfo=timezone.utc)
-        if t > CUTOFF:
+        if ts(r["created_at"]) > CUTOFF:
             out.append(dict(session=str(r["session"]), day=int(r["day"]), invoice=r["invoice_id"], tools=r["tools_used"],
                             decision=r["decision"], correct=str(r["correct"]).lower() in ("true", "t", "1")))
     return out
@@ -149,7 +159,8 @@ def main(argv=None):
            "which the log does not record. The AI numbers are per invoice (majority of 3 runs), the human numbers per decision. "
            "Tool use is not random: people who switch on the UV lamp may simply be more careful, so with/without differences are not a causal effect.",
            "", "Files: per_invoice.csv, per_day.csv, tools.csv (shares as decimals), human_vs_ai.png/.svg.", ""]
-    (OUT / "summary.md").write_text("\n".join(md), encoding="utf-8")
+    with open(OUT / "summary.md", "w", encoding="utf-8", newline="\n") as f:  # LF on every OS
+        f.write("\n".join(md))
     return pd, tl, n_sess
 
 

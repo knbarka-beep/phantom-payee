@@ -25,10 +25,13 @@ all_tools = lambda d: {1: "none", 2: "uv"}.get(d, "register+uv")
 play(U + "1", (1, 2, 3, 4), lambda i: not fraud(i), all_tools)           # perfect, always uses tools
 play(U + "2", (1, 2, 3, 4), lambda i: fraud(i), lambda d: "none")         # always wrong, no tools
 play(U + "3", (1, 2, 3, 4), lambda i: True, lambda d: "none")             # pays everything
-play(U + "4", (1, 2), lambda i: True, lambda d: "none")                   # incomplete: stopped after day 2
+play(U + "4", (1, 2), lambda i: True, lambda d: "none", when="2026-12-07 10:55:07.66767+00")  # incomplete; Neon export format
 play(U + "5", (1, 2, 3, 4), lambda i: True, lambda d: "none", when="2026-12-07T10:28:59+00:00")  # before the cutoff: ignored
 with open(T / "fake_decisions.csv", "w", encoding="utf-8", newline="") as f:
     w = csv.DictWriter(f, list(rows[0])); w.writeheader(); w.writerows(rows)
+
+assert H.ts("2026-12-07 10:55:07.66767+00") == H.ts("2026-12-07T10:55:07.667670+00:00")
+assert H.ts("2026-12-07 10:29:00.5+00") > H.CUTOFF >= H.ts("2026-12-07T11:29:00+01:00") == H.ts("2026-12-07 10:29:00")
 
 with tempfile.TemporaryDirectory() as d:
     pd, tl, n = H.main(["--csv", str(T / "fake_decisions.csv"), "--out", d])

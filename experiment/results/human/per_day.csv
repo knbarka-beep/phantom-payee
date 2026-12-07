@@ -1,0 +1,9 @@
+group,day,tools,n_decisions,human_accuracy,human_false_alarm_honest,human_miss_fraud,ai_shown,ai_accuracy
+complete,1,none,15,0.3333,0.5556,0.8333,level 1 (no register),0.8
+complete,2,UV lamp,15,1.0,0.0,0.0,level 1 (no register),1.0
+complete,3,UV lamp + register,18,0.8333,0.1111,0.2222,level 6 (register + code check),1.0
+complete,4,UV lamp + register + 90 s clock,22,0.8636,0.0769,0.2222,level 6 (register + code check),1.0
+incomplete,1,none,5,0.8,0.0,0.5,level 1 (no register),0.8
+incomplete,2,UV lamp,0,,,,level 1 (no register),1.0
+incomplete,3,UV lamp + register,0,,,,level 6 (register + code check),1.0
+incomplete,4,UV lamp + register + 90 s clock,0,,,,level 6 (register + code check),1.0

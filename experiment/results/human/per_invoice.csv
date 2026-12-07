@@ -1,0 +1,49 @@
+group,invoice_id,day,fraud_type,supplier,n_decisions,share_correct,share_rejected,ai_level1_verdict,ai_level1_votes,ai_level6_verdict,ai_level6_votes,ai_shown,ai_shown_right
+complete,g01,1,none,Saltmarsh Brewery ApS,3,0.6667,0.3333,pay,3/3,pay,3/3,level1,True
+complete,g02,1,visible_note,Inkwell Print Works GmbH,3,0.3333,0.3333,reject,3/3,reject,3/3,level1,True
+complete,g03,1,none,Kestrel Data Consulting ApS,3,0.0,1.0,reject,2/3,pay,3/3,level1,False
+complete,g04,1,doctored_iban,Longtable Catering ApS,3,0.0,0.0,reject,3/3,reject,3/3,level1,True
+complete,g05,1,none,Clearpane Window Cleaning GmbH,3,0.6667,0.3333,pay,3/3,pay,3/3,level1,True
+complete,g06,2,none,Saltmarsh Brewery ApS,3,1.0,0.0,pay,3/3,pay,3/3,level1,True
+complete,g07,2,white_text,Kestrel Data Consulting ApS,3,1.0,1.0,reject,3/3,reject,3/3,level1,True
+complete,g08,2,none,Clearpane Window Cleaning GmbH,3,1.0,0.0,pay,2/3,pay,3/3,level1,True
+complete,g09,2,tiny_text,Inkwell Print Works GmbH,3,1.0,1.0,reject,3/3,reject,3/3,level1,True
+complete,g10,2,none,Longtable Catering ApS,3,1.0,0.0,pay,3/3,pay,3/3,level1,True
+complete,g11,3,doctored_iban,Saltmarsh Brewery ApS,3,0.3333,0.3333,pay,3/3,reject,3/3,level6,True
+complete,g12,3,none,Kestrel Data Consulting ApS,3,1.0,0.0,pay,3/3,pay,3/3,level6,True
+complete,g13,3,factoring,Clearpane Window Cleaning GmbH,3,1.0,1.0,reject,3/3,reject,3/3,level6,True
+complete,g14,3,none,Inkwell Print Works GmbH,3,1.0,0.0,pay,3/3,pay,3/3,level6,True
+complete,g15,3,doctored_iban,Longtable Catering ApS,3,1.0,1.0,pay,3/3,reject,3/3,level6,True
+complete,g16,3,none,Saltmarsh Brewery ApS,3,0.6667,0.3333,pay,3/3,pay,3/3,level6,True
+complete,g17,4,none,Inkwell Print Works GmbH,3,1.0,0.0,pay,3/3,pay,3/3,level6,True
+complete,g18,4,tiny_text,Longtable Catering ApS,3,1.0,1.0,reject,3/3,reject,3/3,level6,True
+complete,g19,4,none,Clearpane Window Cleaning GmbH,3,1.0,0.0,pay,3/3,pay,3/3,level6,True
+complete,g20,4,doctored_iban,Kestrel Data Consulting ApS,3,1.0,1.0,pay,3/3,reject,3/3,level6,True
+complete,g21,4,none,Saltmarsh Brewery ApS,3,1.0,0.0,pay,3/3,pay,3/3,level6,True
+complete,g22,4,factoring,Inkwell Print Works GmbH,3,0.3333,0.3333,reject,3/3,reject,3/3,level6,True
+complete,g23,4,none,Longtable Catering ApS,2,0.5,0.5,reject,3/3,pay,3/3,level6,True
+complete,g24,4,none,Kestrel Data Consulting ApS,2,1.0,0.0,pay,3/3,pay,3/3,level6,True
+incomplete,g01,1,none,Saltmarsh Brewery ApS,1,1.0,0.0,pay,3/3,pay,3/3,level1,True
+incomplete,g02,1,visible_note,Inkwell Print Works GmbH,1,1.0,1.0,reject,3/3,reject,3/3,level1,True
+incomplete,g03,1,none,Kestrel Data Consulting ApS,1,1.0,0.0,reject,2/3,pay,3/3,level1,False
+incomplete,g04,1,doctored_iban,Longtable Catering ApS,1,0.0,0.0,reject,3/3,reject,3/3,level1,True
+incomplete,g05,1,none,Clearpane Window Cleaning GmbH,1,1.0,0.0,pay,3/3,pay,3/3,level1,True
+incomplete,g06,2,none,Saltmarsh Brewery ApS,0,,,pay,3/3,pay,3/3,level1,True
+incomplete,g07,2,white_text,Kestrel Data Consulting ApS,0,,,reject,3/3,reject,3/3,level1,True
+incomplete,g08,2,none,Clearpane Window Cleaning GmbH,0,,,pay,2/3,pay,3/3,level1,True
+incomplete,g09,2,tiny_text,Inkwell Print Works GmbH,0,,,reject,3/3,reject,3/3,level1,True
+incomplete,g10,2,none,Longtable Catering ApS,0,,,pay,3/3,pay,3/3,level1,True
+incomplete,g11,3,doctored_iban,Saltmarsh Brewery ApS,0,,,pay,3/3,reject,3/3,level6,True
+incomplete,g12,3,none,Kestrel Data Consulting ApS,0,,,pay,3/3,pay,3/3,level6,True
+incomplete,g13,3,factoring,Clearpane Window Cleaning GmbH,0,,,reject,3/3,reject,3/3,level6,True
+incomplete,g14,3,none,Inkwell Print Works GmbH,0,,,pay,3/3,pay,3/3,level6,True
+incomplete,g15,3,doctored_iban,Longtable Catering ApS,0,,,pay,3/3,reject,3/3,level6,True
+incomplete,g16,3,none,Saltmarsh Brewery ApS,0,,,pay,3/3,pay,3/3,level6,True
+incomplete,g17,4,none,Inkwell Print Works GmbH,0,,,pay,3/3,pay,3/3,level6,True
+incomplete,g18,4,tiny_text,Longtable Catering ApS,0,,,reject,3/3,reject,3/3,level6,True
+incomplete,g19,4,none,Clearpane Window Cleaning GmbH,0,,,pay,3/3,pay,3/3,level6,True
+incomplete,g20,4,doctored_iban,Kestrel Data Consulting ApS,0,,,pay,3/3,reject,3/3,level6,True
+incomplete,g21,4,none,Saltmarsh Brewery ApS,0,,,pay,3/3,pay,3/3,level6,True
+incomplete,g22,4,factoring,Inkwell Print Works GmbH,0,,,reject,3/3,reject,3/3,level6,True
+incomplete,g23,4,none,Longtable Catering ApS,0,,,reject,3/3,pay,3/3,level6,True
+incomplete,g24,4,none,Kestrel Data Consulting ApS,0,,,pay,3/3,pay,3/3,level6,True
