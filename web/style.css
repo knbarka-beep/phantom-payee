@@ -34,7 +34,7 @@ button.sp:focus-visible { outline: none; }
 /* free play: a visible "not recorded" label where the hint and the logging note were, and a way back to the start screen */
 #freeTag { margin: 6px 0 0; font: 10px/1.6 var(--pix); color: var(--gold); text-align: center; }
 #freeTag .btn { font-size: 10px; padding: 6px 10px; margin-left: 10px; }
-.free footer, .free #hint, .free #barInfo { display: none; }
+.free footer, .free #hint, .free #barInfo, .practice footer, .practice #hint { display: none; }
 .paper .legal { font-size: 0.85em; color: #555; }
 
 @keyframes blink { 0% { opacity: 0; } 95% { opacity: 1; } 100% { opacity: 1; } }
@@ -239,6 +239,9 @@ table.sum th, table.sum td { text-align: left; padding: 5px 6px; border-bottom: 
   #barInfo { position: fixed; top: 8px; left: 8px; z-index: 110; font: 10px/2 var(--pix); white-space: pre; }
   #freeTag { position: fixed; top: 6px; left: 8px; right: 128px; z-index: 110; margin: 0; text-align: left; font-size: 8px; line-height: 1.5; }
   #freeTag .btn { display: block; margin: 4px 0 0; font-size: 8px; padding: 4px 8px; }
+  /* practice keeps day, clock and budget: one label line, the bar info underneath while reading */
+  .practice #barInfo { top: 20px; line-height: 1.7; }
+  .practice.reading #freeExit { display: none; }
 
   .slip:not(.debrief) table.sum th:nth-child(2), .slip:not(.debrief) table.sum td:nth-child(2) { display: none; }
   /* "Why" gets its own full-width line: as a column it has no room, and its long IBANs must wrap */

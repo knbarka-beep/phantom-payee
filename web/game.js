@@ -21,6 +21,7 @@ let suppliers, buyer, invoices, session, budget, results, day, queue, idx, used,
 let state, dayOver, taken, budgetStart, out, uvOn, fast, skippedAt, scale = 3;
 let cfoMood = "neutral", cfoLook = false, paused = false, cardAt = 0;
 let free = false, freeScore = 0, freeGen = null; // free play: generated invoices, own score, nothing logged
+let practice = false; // practice: the normal four days, nothing logged
 const timers = new Set(); // every setTimeout the scene uses, so a restart can clear them all
 const later = (fn, ms) => { const t = setTimeout(() => { timers.delete(t); fn(); }, ms); timers.add(t); return t; };
 const running = new Set();
@@ -86,13 +87,19 @@ async function init() {
 }
 
 // One clean slate: used on first load and by "Play again", so nothing from the last run survives.
+// The "not recorded" label: kind is "free", "practice" or null (recorded game, no label).
+function unrecorded(kind) {
+  document.body.classList.toggle("free", kind === "free"); document.body.classList.toggle("practice", kind === "practice");
+  $("freeTag").hidden = !kind;
+  if (kind) $("tagText").textContent = kind === "free" ? "FREE PLAY - NOT RECORDED" : "PRACTICE - NOT RECORDED";
+}
 function reset() {
   timers.forEach(clearTimeout); timers.clear(); clearInterval(timer);
   running.forEach((a) => a.cancel()); running.clear();
   session = crypto.randomUUID(); budget = 0; results = []; day = 1; queue = []; idx = 0;
   state = "start"; dayOver = false; taken = false; budgetStart = 0; out = { pay: 0, reject: 0 }; uvOn = false; fast = false; skippedAt = 0;
   cfoMood = "neutral"; cfoLook = false; paused = false; document.body.classList.remove("paused");
-  free = false; freeScore = 0; freeGen = null; document.body.classList.remove("free"); $("freeTag").hidden = true;
+  free = false; practice = false; freeScore = 0; freeGen = null; unrecorded(null);
   $("stage").innerHTML = ""; $("fx").innerHTML = ""; $("card").hidden = true; $("cone").hidden = true; $("menuBtn").hidden = true;
   $("paperBox").innerHTML = ""; $("paperBox").style.visibility = "hidden"; $("ledger").hidden = true;
   $("wrap").classList.remove("shake");
@@ -261,7 +268,8 @@ function startScreen() {
       <div class="bird" style="top:58px">${c.bird}</div><div class="bird b2" style="top:70px">${c.bird}</div></div>
     <div class="start">${SPR.logo()}<h1 class="sr">Rubber Stamp</h1>
       <button class="press" id="go">PRESS START</button>
-      <p><button class="btn" id="howBtn" type="button">How to play</button> <button class="link" id="privBtn" type="button">Privacy</button></p>
+      <p><button class="btn" id="howBtn" type="button">How to play</button> <button class="link" id="privBtn" type="button">Privacy</button>
+        <button class="link" id="practiceBtn" type="button">Practice (not recorded)</button> <button class="link" id="freeBtn" type="button">Free play</button></p>
       <div class="panel"><p>You are the new accounts payable clerk at ${esc(buyer.name)}. Every morning a stack of supplier invoices lands on your desk. Most are honest. Some quietly ask you to send the money somewhere else. Four days, four stacks, then see how an AI did on the very same invoices.</p>
       <p class="rules">Honest paid +10 &middot; fraud rejected +10 &middot; fraud paid -50 &middot; honest rejected -10</p>
       <p class="small">Your decisions are stored anonymously to compare people with the AI.</p>
@@ -272,6 +280,8 @@ function startScreen() {
   // a click anywhere else on the title starts the game
   $("howBtn").onclick = (e) => { e.stopPropagation(); card("howto", e.currentTarget); };
   $("privBtn").onclick = (e) => { e.stopPropagation(); card("privacy", e.currentTarget); };
+  $("practiceBtn").onclick = (e) => { e.stopPropagation(); startPractice(); };
+  $("freeBtn").onclick = (e) => { e.stopPropagation(); freePlay(); };
   $("go").focus();
 }
 
@@ -360,7 +370,7 @@ async function closeInvoice() {
 }
 
 function logDecision(row) {
-  if (free) return; // free play is never recorded
+  if (free || practice) return; // free play and practice are never recorded
   try {
     fetch("/api/log", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(row), keepalive: true }).catch(() => {});
   } catch (e) {}
@@ -517,7 +527,7 @@ addEventListener("keydown", (e) => {
   dismissCard();
   if (e.key === "Escape") { e.preventDefault(); return paused ? resume() : openMenu(); }
   if (paused) return;
-  if (state === "start" && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); return startDay(1); }
+  if (state === "start" && (e.key === "Enter" || e.key === " ") && e.target.tagName !== "BUTTON") { e.preventDefault(); return startDay(1); }
   if (state === "busy") return skip();
   if (state === "memo" && (e.key === "Enter" || e.key === " ") && e.target.tagName !== "BUTTON") { e.preventDefault(); return $("modal").click(); }
   if (state !== "desk") return;
@@ -566,7 +576,8 @@ function resume() {
   freeze(false);
   $("modal").hidden = true; $("modal").onclick = null;
 }
-function restart() { reset(); state = "summary"; startDay(1); }
+function restart() { const p = practice; reset(); state = "summary"; if (p) { practice = true; unrecorded("practice"); } startDay(1); } // practice stays practice
+function startPractice() { reset(); practice = true; unrecorded("practice"); startDay(1); }
 
 // ---------- invoice paper ----------
 // Ragged, pixel-stepped edges: a clip-path with 2 px notches, seeded by the invoice id so it never jitters.
@@ -746,7 +757,7 @@ function freeInvoices(seed) {
 function freePlay(seed = Math.floor(Math.random() * 1e9)) {
   reset();
   free = true; freeGen = freeInvoices(seed); day = 5; queue = []; idx = 0;
-  document.body.classList.add("free"); $("freeTag").hidden = false;
+  unrecorded("free");
   $("win").innerHTML = SPR.windowFrame(4); $("cal").hidden = true;
   $("lamp").hidden = $("book").hidden = false;
   trays(); hud(); state = "memo"; sipLoop();
@@ -757,6 +768,6 @@ function freePlay(seed = Math.floor(Math.random() * 1e9)) {
   $("modal").onclick = () => beginDay();
   $("go").focus();
 }
-function leaveFree() { if (free && state !== "busy") { reset(); startScreen(); } }
+function leaveFree() { if ((free || practice) && state !== "busy") { reset(); startScreen(); } }
 
 init();

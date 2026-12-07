@@ -8,7 +8,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="theme-color" content="#141a2e">
 <!-- ?v= busts stale cached copies when the files change; bump it on each release -->
-<link rel="stylesheet" href="style.css?v=14">
+<link rel="stylesheet" href="style.css?v=15">
 </head>
 <body>
 <main id="app">
@@ -20,7 +20,7 @@
   <button class="btn" id="invClose" type="button" aria-label="Put the invoice back on the desk" hidden>X</button>
   <div id="barInfo" hidden></div>
   <div id="card" role="status" hidden></div>
-  <p id="freeTag" hidden><b>FREE PLAY - NOT RECORDED</b> <button class="btn" id="freeExit" type="button">Start screen</button></p>
+  <p id="freeTag" hidden><b id="tagText">FREE PLAY - NOT RECORDED</b> <button class="btn" id="freeExit" type="button">Start screen</button></p>
   <p id="hint">P pay &middot; R reject &middot; U UV lamp &middot; L register &middot; any key or click skips an animation</p>
 </main>
 <div id="modal" hidden></div>
@@ -42,7 +42,7 @@
   <p>Rubber Stamp is a student project for the course AI in Accounting and Business at the University of Southern Denmark (SDU), made by Knut Barka.</p>
   <p>What is stored: for each invoice you stamp, a random session number made in your browser, the day, the invoice, which tools you used, your decision and whether it was correct.</p>
   <p>What is not stored: your name, your IP address or any cookies. The site uses no cookies and no tracking. Vercel, which hosts the site, keeps short-lived technical server logs that can include IP addresses; the game itself never stores them.</p>
-  <p>Free play after day 4 is not recorded at all.</p>
+  <p>Practice mode and free play are not recorded at all.</p>
   <p>Why: to compare people's decisions with an AI's decisions on the same invoices. Results are only reported as totals.</p>
   <p>Where: the site is hosted by Vercel and the data is kept in a Neon Postgres database in Frankfurt. The decisions will be deleted after the course exam, by 31 March 2027.</p>
   <p>Questions: open an issue at <a href="https://github.com/knbarka-beep/phantom-payee/issues" target="_blank" rel="noopener">github.com/knbarka-beep/phantom-payee</a>.</p>
@@ -50,7 +50,7 @@
   <p>Last updated 07.12.2026.</p>
 </div></div>
 <footer>Your decisions are stored anonymously to compare people with the AI. <button class="link" id="privFoot" type="button">Privacy</button></footer>
-<script src="sprites.js?v=14"></script>
-<script src="game.js?v=14"></script>
+<script src="sprites.js?v=15"></script>
+<script src="game.js?v=15"></script>
 </body>
 </html>
