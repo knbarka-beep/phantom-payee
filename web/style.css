@@ -96,6 +96,10 @@ body.paused *, body.paused *::before, body.paused *::after { animation-play-stat
 .press:focus-visible { outline: 3px solid var(--uv); }
 .panel { background: var(--navy); border: 3px solid var(--slate); padding: 10px 16px; margin: 12px auto 0; max-width: 600px; }
 .panel p { margin: 6px 0; font-size: 15px; }
+#howto { position: fixed; inset: 0; z-index: 120; background: rgba(20, 26, 46, .95); display: flex; overflow: auto; padding: 24px 16px; overscroll-behavior: contain; }
+#howto .slip { position: relative; max-width: 600px; font-size: 15px; }
+#howto h2 { margin: 0 52px 12px 0; min-height: 40px; } /* clears the X */
+#howto .x { position: absolute; top: 10px; right: 10px; width: 44px; height: 44px; padding: 0; }
 .panel .small { font-size: 12px; color: var(--grey); }
 
 /* ---------- readable paper ---------- */

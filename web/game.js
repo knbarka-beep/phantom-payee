@@ -70,6 +70,8 @@ async function init() {
   $("snd").onclick = () => { const on = SND.toggle(); $("snd").innerHTML = SPR.speaker(on); $("snd").setAttribute("aria-pressed", on); };
   $("menuBtn").onclick = openMenu;
   $("invClose").onclick = closeInvoice;
+  $("howtoX").onclick = () => howto(false);
+  $("howto").onclick = (e) => { if (e.target === $("howto")) howto(false); }; // tap outside the card
   phone.addEventListener("change", () => { // rotation
     layout(); fit();
     if (state !== "desk") return;
@@ -250,14 +252,21 @@ function startScreen() {
       <div class="bird" style="top:58px">${c.bird}</div><div class="bird b2" style="top:70px">${c.bird}</div></div>
     <div class="start">${SPR.logo()}<h1 class="sr">Rubber Stamp</h1>
       <button class="press" id="go">PRESS START</button>
+      <p><button class="btn" id="howBtn" type="button">How to play</button></p>
       <div class="panel"><p>You are the new accounts payable clerk at ${esc(buyer.name)}. Every morning a stack of supplier invoices lands on your desk. Most are honest. Some quietly ask you to send the money somewhere else. Four days, four stacks, then see how an AI did on the very same invoices.</p>
       <p class="rules">Honest paid +10 &middot; fraud rejected +10 &middot; fraud paid -50 &middot; honest rejected -10</p>
       <p class="small">Your decisions are stored anonymously to compare people with the AI.</p></div></div>`, "title");
   fit();
   $("modal").onclick = () => startDay(1);
+  $("howBtn").onclick = (e) => { e.stopPropagation(); howto(true); }; // a click anywhere else on the title starts the game
   $("go").focus();
 }
 
+// start screen card: reading it starts nothing and logs nothing
+function howto(on) {
+  $("howto").hidden = !on;
+  (on ? $("howtoX") : $("howBtn")).focus();
+}
 const TAP = "Tap the invoice on the desk to read it, then tap the PAY or REJECT stamp. The UV lamp and the register sit on the desk too; X puts the invoice back.";
 function keysFor(d) {
   if (phone.matches) return TAP;
@@ -484,6 +493,7 @@ function toggleLedger() {
 
 addEventListener("keydown", (e) => {
   if (e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
+  if (!$("howto").hidden) { if (e.key === "Escape") howto(false); return; } // no game keys behind the card
   dismissCard();
   if (e.key === "Escape") { e.preventDefault(); return paused ? resume() : openMenu(); }
   if (paused) return;
