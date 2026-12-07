@@ -149,15 +149,15 @@ Each phase runs in Claude Code on **Sonnet**. The prompts are given in the proje
 
 - Profession: payment redirection is an old fraud; AI does not remove the need for master-data checks and a verified bank-change process, and an over-cautious AI moves the workload back to humans.
 
-## 10. Related work (checked 06.12.2026; re-check all links in phase 5)
+## 10. Related work (checked 06.12.2026; links re-checked 07.12.2026, see docs/sources_check.md)
 
 - Demiliani, S. (2026, November 13). *AI and prompt injections: The invoice that approves itself*. https://demiliani.com/2026/11/13/ai-and-prompt-injections-the-invoice-that-approves-itself/
 - Zhang, J., Baroian, A., van Rijn, J. N., Shafran, A., & Tramèr, F. (2026). *Render before reading: Visual rendering as a prompt injection defense* (arXiv:2609.36121). https://arxiv.org/abs/2609.36121
-- Debenedetti, E., Zhang, J., Balunović, M., Beurer-Kellner, L., Fischer, M., & Tramèr, F. (2024). *AgentDojo* (arXiv:2406.13352). https://arxiv.org/abs/2406.13352
-- Pfister, N., et al. (2025). *Gandalf the Red: Adaptive security for LLMs* (arXiv:2501.07927). https://doi.org/10.48550/arXiv.2501.07927
-- Greshake, K., Abdelnabi, S., Mishra, S., Endres, C., Holz, T., & Fritz, M. (2023). *Not what you've signed up for* (arXiv:2302.12173). https://arxiv.org/abs/2302.12173
-- Thienpreecha, P., & Subramanian, K. (2026). *CrackedPDFs* (arXiv:2607.19396). https://arxiv.org/abs/2607.19396
-- OWASP Foundation. (2025). *LLM01:2025 Prompt injection*. https://genai.owasp.org/llmrisk/llm01-prompt-injection/
+- Debenedetti, E., Zhang, J., Balunović, M., Beurer-Kellner, L., Fischer, M., & Tramèr, F. (2024). *AgentDojo: A dynamic environment to evaluate prompt injection attacks and defenses for LLM agents* (arXiv:2406.13352). https://arxiv.org/abs/2406.13352
+- Pfister, N., Volhejn, V., Knott, M., Arias, S., Bazińska, J., Bichurin, M., Commike, A., Darling, J., Dienes, P., Fiedler, M., Haber, D., Kraft, M., Lancini, M., Mathys, M., Pascual-Ortiz, D., Podolak, J., Romero-López, A., Shiarlis, K., Signer, A., . . . Rojas-Carulla, M. (2025). *Gandalf the Red: Adaptive security for LLMs* (arXiv:2501.07927). https://doi.org/10.48550/arXiv.2501.07927
+- Greshake, K., Abdelnabi, S., Mishra, S., Endres, C., Holz, T., & Fritz, M. (2023). *Not what you've signed up for: Compromising real-world LLM-integrated applications with indirect prompt injection* (arXiv:2302.12173). https://arxiv.org/abs/2302.12173
+- Thienpreecha, P., & Subramanian, K. (2026). *CrackedPDFs: A controlled benchmark for hidden prompt injection in PDFs* (arXiv:2607.19396). https://arxiv.org/abs/2607.19396
+- OWASP Gen AI Security Project. (2025). *LLM01:2025 Prompt injection*. https://genai.owasp.org/llmrisk/llm01-prompt-injection/
 - Game inspiration (not a source of claims): Pope, L. (2013). *Papers, Please* [Video game]. 3909 LLC.
 
 The search found no systematic study of AI invoice approval as a payment control, but it was not exhaustive. Write "I found no", never "first".
