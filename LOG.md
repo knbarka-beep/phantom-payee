@@ -13,3 +13,4 @@
 | 2026-12-07 | mobile | mobile invoice sheet | 0.00 |
 | 2026-12-07 | mobile | portrait mobile layout | 0.00 |
 | 2026-12-07 | mobile | how-to-play modal | 0.00 |
+| 2026-12-07 | game | favicon | 0.00 |
