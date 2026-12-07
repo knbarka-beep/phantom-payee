@@ -246,3 +246,9 @@ table.sum th, table.sum td { text-align: left; padding: 5px 6px; border-bottom: 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* short phones: keep the whole title screen, credits line included, above the fold */
+@media (max-width: 699px) and (max-height: 700px) {
+  #modal.title { padding-block: 8px; }
+  .panel p { margin: 4px 0; font-size: 14px; }
+}

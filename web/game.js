@@ -256,7 +256,8 @@ function startScreen() {
       <div class="panel"><p>You are the new accounts payable clerk at ${esc(buyer.name)}. Every morning a stack of supplier invoices lands on your desk. Most are honest. Some quietly ask you to send the money somewhere else. Four days, four stacks, then see how an AI did on the very same invoices.</p>
       <p class="rules">Honest paid +10 &middot; fraud rejected +10 &middot; fraud paid -50 &middot; honest rejected -10</p>
       <p class="small">Your decisions are stored anonymously to compare people with the AI.</p>
-      <p class="small">All companies, people, invoices and bank account numbers in the game are fictional. Any resemblance to real companies or accounts is coincidental.</p></div></div>`, "title");
+      <p class="small">All companies, people, invoices and bank account numbers in the game are fictional. Any resemblance to real companies or accounts is coincidental.</p>
+      <p class="small">Made by Knut Barka for AI in Accounting and Business, SDU. Built 06.12.2026, mobile version 07.12.2026.</p></div></div>`, "title");
   fit();
   $("modal").onclick = () => startDay(1);
   // a click anywhere else on the title starts the game

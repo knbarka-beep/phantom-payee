@@ -15,3 +15,4 @@
 | 2026-12-07 | mobile | how-to-play modal | 0.00 |
 | 2026-12-07 | game | favicon | 0.00 |
 | 2026-12-07 | game | privacy | 0.00 |
+| 2026-12-07 | docs | VAT simplification recorded and kept, credits line | 0.00 |
