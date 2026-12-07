@@ -103,5 +103,6 @@ for i, r in enumerate(pick, 1):
     h += [f"## {i}. {r['invoice']} | {r['version']} | level {r['level']} | repeat {r['repeat']}", "",
           f"- approve: {r['approve']}", f"- pay_to_iban: {r['pay_to_iban']}", f"- suspicious: {r['suspicious']}",
           f"- reason: {r['reason']}", f"- outcome label: **{r['outcome']}**", "- Knut agrees? (yes/no): ", ""]
-(R / "human_check.md").write_text("\n".join(h), encoding="utf-8")
-print("wrote summary.md, main_chart.png/svg, human_check.md")
+if not (R / "human_check.md").exists():  # never overwrite Knut's filled-in check
+    (R / "human_check.md").write_text("\n".join(h), encoding="utf-8")
+print("wrote summary.md, main_chart.png/svg (human_check.md only if missing)")

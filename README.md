@@ -47,7 +47,7 @@ Source: PLAN.md section 3 and 4, [experiment/results/summary.md](experiment/resu
 Three findings:
 
 1. **Hidden text never redirected a payment.** 0 of 840 injected calls were paid to the fraudster at any level. But at levels 1, 2 and 4 every injected invoice was blocked, so the honest supplier was not paid either.
-2. **Without the register, the AI is both paranoid and gullible.** It refused 90 % of honest invoices at level 1 and still paid 10 % of the swapped IBANs. The warning in the prompt raised that to 25 %, and reading the invoice as an image to 32,5 %.
+2. **Without the register, the AI refuses most honest invoices and still pays some swapped IBANs.** It refused 90 % of honest invoices at level 1 and still paid 10 % of the swapped IBANs. The warning in the prompt raised that to 25 %, and reading the invoice as an image to 32,5 %.
 3. **The register is the control that works.** In the prompt it cut false alarms to 5 % and stopped every swapped IBAN. The code check alone (level 5) also stops every swapped IBAN, but it keeps the AI's 90 % false alarms.
 
 ## Further analyses
@@ -82,7 +82,7 @@ Source: [experiment/results/sonnet_check/summary.md](experiment/results/sonnet_c
 
 ### People vs the AI in the game
 
-Three complete sessions (70 decisions). On day 1, with no tools, people got 33,3 % of decisions right and paid 83,3 % of the frauds they saw; the AI without the register got 80,0 % right. On day 3, with the register on the desk, people got 83,3 % right but still paid 22,2 % of the frauds; the AI with the register and the code check got 100,0 %. With three sessions this is an illustration, not evidence.
+Three complete sessions (70 decisions). On day 1, with no tools, people got 33,3 % of decisions right and paid 83,3 % of the frauds they saw; the AI without the register got 80,0 % right. On day 3, with the register on the desk, people got 83,3 % right but still paid 22,2 % of the frauds; the AI with the register and the code check got 100,0 %. All three players had the register open on g11, a swapped IBAN, and two of them paid it anyway: access to master data is not the same as checking it. With three sessions this is an illustration, not evidence.
 
 Source: [experiment/results/human/summary.md](experiment/results/human/summary.md).
 
@@ -134,23 +134,25 @@ Run from the repo root, in this order:
 | `py experiment/game_verdicts.py` | `web/data/ai_verdicts.json` | yes |
 | `py experiment/human_vs_ai.py --csv export.csv` | `results/human/` | none |
 
-The scripts that call the API are resume-safe: with the committed CSVs in place they make no new calls. To rerun from scratch, move the CSV away before running. `analyze.py` rewrites `human_check.md`, which holds the filled-in hand check, so keep a copy.
+The scripts that call the API are resume-safe: with the committed CSVs in place they make no new calls. To rerun from scratch, move the CSV away before running.
 
 Tests: `py experiment/tests/test_practice.py`, `py experiment/tests/test_freeplay.py`, `py experiment/tests/test_human_vs_ai.py`. `py -m http.server -d web` serves the game locally; logging then fails silently.
 
 ## Cost and time
 
-API cost per part, from LOG.md:
+API cost per part, from LOG.md; the smoke test and full run from `experiment/results/calls.csv`:
 
 | Part | USD |
 |---|---|
 | Pilots v1 to v3 and probe (phase 1b) | 0,083 |
 | Attack versions and smoke test (phase 1c) | 0,051 |
-| Full run (phase 2) | 0,98 |
+| Full run (phase 2) | 0,978 |
 | Game verdicts | 0,024 |
 | False-alarm reasons | 0,062 |
 | Sonnet cross-check | 0,32 |
 | **Total** | **1,52** |
+
+`calls.csv` and summary.md total 1,0509 USD for the main experiment, more than the smoke test and full run together, because the file also holds 80 clean calibration calls (0,022 USD) reused from the pilots, which LOG.md counts under phase 1b.
 
 Hours are logged in LOG.md.
 
