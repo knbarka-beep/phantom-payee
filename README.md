@@ -101,7 +101,17 @@ n = 20 calls per cell; injected miss 0 of 420 in every cell.
 
 ![Learning from feedback: false alarms and misses by level and condition](experiment/learning/results/learning_chart.png)
 
-**Feedback moved the threshold; it did not teach the task.** At levels 1 and 3, feedback on mistakes cut false alarms by 45 and 35 points, and doctored misses rose by 35 points at both. Net, B vs A: level 1 9 more honest invoices paid and 7 more frauds paid; level 3 7 and 7. Balanced feedback moved both numbers the same way, so the effect comes from showing examples, not from the mistakes in them. At level 2 nothing changed beyond noise. No condition came near the register, and feedback did not disturb level 4. As pre-registered: the control lives in the data, not the model.
+**Feedback did not get close to the register.** At levels 1 and 3, feedback on mistakes cut false alarms by 45 and 35 points, and doctored misses rose by 35 points at both. Net, B vs A: level 1 9 more honest invoices paid and 7 more frauds paid; level 3 7 and 7. At level 2 nothing changed beyond noise. No condition came near the register, and feedback did not disturb level 4. Clustered by invoice (exact permutation test over the 10 test invoices), none of these differences is significant at 5 % (p 0,06 to 0,13 at levels 1 and 3); the first version of the summary used Fisher tests on calls, which treat repeats as independent and gave p 0,01 to 0,06.
+
+**What the pre-registration did and did not cover.** The pre-registered threshold-shift rule (B lowers false alarms but raises misses, and C_bal does not lower false alarms) did not anticipate C_bal moving both rates the same way, which is what happened at levels 1 and 3. So the rule is not met as written. The reading "any examples shift Haiku towards paying, whatever their labels" is post hoc. The pre-registered statement that does hold is the negative one: feedback did not cut false alarms without raising misses at any level, so it did not replace the register.
+
+| Level | Cost per 1 000 invoices, EUR: A / B / C_bal |
+|---|---|
+| 1 None | 199 974 / 421 966 / 423 293 |
+| 2 Warning | 168 577 / 104 455 / 200 416 |
+| 3 Image | 360 044 / 582 909 / 646 146 |
+
+Same cost model and assumptions as [Cost per 1 000 invoices](#cost-per-1-000-invoices) (1 % fraud, 10 minutes per alarm, median invoice lost per paid fraud), with rates from the 10 test invoices. Fewer false alarms do not pay for more misses: every paid fraud costs about 129 000 EUR. The register check alone costs 45 EUR.
 
 With 10 test invoices the intervals are wide (bootstrap over invoices, in the summary). Baseline A was rerun, not reused: at level 1 it gave 14 of 20 false alarms and 6 of 20 doctored misses on the test invoices, against 18 and 3 of 20 for the same invoices in the main run, so the model itself drifts between runs by about that much.
 

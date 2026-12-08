@@ -62,3 +62,9 @@ Original C, kept for transparency: "C control: same template, same number of cas
 B is unchanged: its feedback text is byte-identical to the one in the smoke test.
 
 Actual lengths (characters, C_bal vs B): level 1 3 617 vs 3 446 (+5,0 %), level 2 3 356 vs 3 416 (-1,8 %), level 3 2 872 vs 2 772 (+3,6 %), level 4 407 vs 448 (-9,2 %). Level 4 is the one exception: B has a single case there (Haiku made one distinct mistake on train invoices at level 4), so C_bal cannot be split half and half and has one "should block" case. No single block case is within 5 % (doctored cases are about 9 % shorter, injected about 30 % longer), so the shorter doctored one is used. The leakage check passes for C_bal.
+
+## After the full run (2026-12-09)
+
+The pre-registered threshold-shift rule (B lowers false alarms but raises misses, and C_bal does not lower false alarms) did not anticipate C_bal moving both rates the same way as B, which is what happened at levels 1 and 3. The rule is therefore not met as written. The reading "any examples shift Haiku towards paying" is post hoc, not pre-registered. The pre-registered negative statement holds: B did not cut false alarms without raising misses at any level.
+
+The first summary used Fisher exact tests on calls, which treat the 2 repeats (and the 21 injected versions) of an invoice as independent. They are replaced by an exact paired permutation test over the 10 test invoices; the Fisher p-values stay in the summary for comparison. The bootstrap intervals were already clustered by invoice. A cost table per 1 000 invoices was added, with the main README's model and assumptions (`experiment/base_rate.py`).
