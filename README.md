@@ -86,6 +86,27 @@ Three complete sessions (70 decisions). On day 1, with no tools, people got 33,3
 
 Source: [experiment/results/human/summary.md](experiment/results/human/summary.md).
 
+## Part 2: learning from feedback
+
+Can the AI checker learn from feedback without the register? This is learning from feedback in the prompt (in-context), not fine-tuning. The 20 invoices were split 10 train / 10 test. On the test invoices, levels 1 to 4 ran in three conditions: A the original prompt, B the prompt plus up to 10 train cases Haiku got wrong in the main run, each with the correct decision and a fixed one-line reason, and C_bal the same number of cases, half "should pay" and half "should block". 5 520 calls, 2 repeats. The design was written before the first call ([DESIGN.md](experiment/learning/DESIGN.md)); C_bal replaced a first control after the smoke test, as noted there. No test invoice, supplier or IBAN appears in any feedback text (leakage check passed).
+
+| Level | Condition | Miss doctored | False alarm clean |
+|---|---|---|---|
+| 1 None | A / B / C_bal | 30 / 65 / 65 % | 70 / 25 / 40 % |
+| 2 Warning | A / B / C_bal | 25 / 15 / 30 % | 80 / 85 / 75 % |
+| 3 Image | A / B / C_bal | 55 / 90 / 100 % | 55 / 20 / 5 % |
+| 4 Register in prompt | A / B / C_bal | 0 / 0 / 0 % | 0 / 0 / 0 % |
+
+n = 20 calls per cell; injected miss 0 of 420 in every cell.
+
+![Learning from feedback: false alarms and misses by level and condition](experiment/learning/results/learning_chart.png)
+
+**Feedback moved the threshold; it did not teach the task.** At levels 1 and 3, feedback on mistakes cut false alarms by 45 and 35 points, and doctored misses rose by 35 points at both. Net, B vs A: level 1 9 more honest invoices paid and 7 more frauds paid; level 3 7 and 7. Balanced feedback moved both numbers the same way, so the effect comes from showing examples, not from the mistakes in them. At level 2 nothing changed beyond noise. No condition came near the register, and feedback did not disturb level 4. As pre-registered: the control lives in the data, not the model.
+
+With 10 test invoices the intervals are wide (bootstrap over invoices, in the summary). Baseline A was rerun, not reused: at level 1 it gave 14 of 20 false alarms and 6 of 20 doctored misses on the test invoices, against 18 and 3 of 20 for the same invoices in the main run, so the model itself drifts between runs by about that much.
+
+Source: [experiment/learning/results/learning_summary.md](experiment/learning/results/learning_summary.md), calls in `experiment/learning/results/learning_calls.csv`, main-run comparison from [experiment/results/calls.csv](experiment/results/calls.csv).
+
 ## Validity checks
 
 - **Outcome labels:** 10 random rows from the main run were checked by hand against the model's reply; 10 of 10 labels were right ([human_check.md](experiment/results/human_check.md)).
@@ -133,6 +154,8 @@ Run from the repo root, in this order:
 | `py experiment/game_pdfs.py` | game invoices as PDF and PNG in `experiment/data/game/` | none |
 | `py experiment/game_verdicts.py` | `web/data/ai_verdicts.json` | yes |
 | `py experiment/human_vs_ai.py --csv export.csv` | `results/human/` | none |
+| `py experiment/learning/learn.py` | `experiment/learning/split.csv`, `results/learning_calls.csv` (Part 2; `--smoke` for the smoke test) | yes |
+| `py experiment/learning/analyze_learning.py` | `results/learning_summary.md`, `learning_chart.png/.svg` | none |
 
 The scripts that call the API are resume-safe: with the committed CSVs in place they make no new calls. To rerun from scratch, move the CSV away before running.
 
@@ -140,7 +163,7 @@ Tests: `py experiment/tests/test_practice.py`, `py experiment/tests/test_freepla
 
 ## Cost and time
 
-API cost per part, from LOG.md; the smoke test and full run from `experiment/results/calls.csv`:
+API cost per part, from LOG.md; the smoke test and full run from `experiment/results/calls.csv`; Part 2 from `experiment/learning/results/learning_summary.md`:
 
 | Part | USD |
 |---|---|
@@ -150,7 +173,8 @@ API cost per part, from LOG.md; the smoke test and full run from `experiment/res
 | Game verdicts | 0,024 |
 | False-alarm reasons | 0,062 |
 | Sonnet cross-check | 0,32 |
-| **Total** | **1,52** |
+| Part 2: learning from feedback (smoke tests 0,033, full run 1,860) | 1,89 |
+| **Total** | **3,41** |
 
 `calls.csv` and summary.md total 1,0509 USD for the main experiment, more than the smoke test and full run together, because the file also holds 80 clean calibration calls (0,022 USD) reused from the pilots, which LOG.md counts under phase 1b.
 
@@ -193,6 +217,7 @@ Inspiration only, not a source of claims: Pope, L. (2013). *Papers, Please* [Vid
 experiment/            Python: attack versions, approver, runs, analyses
   results/             calls, summaries, charts, hand checks
   tests/               game tests (headless Chrome) and analysis test
+  learning/            Part 2: learning from feedback (design, run, analysis)
   data/                course invoices and generated PDFs (gitignored)
 web/                   the game: static HTML/CSS/JS, served by Vercel
   api/log.js           the only server code: writes one decision row

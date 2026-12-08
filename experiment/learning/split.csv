@@ -1,0 +1,21 @@
+invoice,vendor,set,doctored_miss_L1_3,clean_paid_L1_3
+INV-2026-0001,Praxis Consulting Group AG,test,0,0
+INV-2026-0003,Pearson Hardman,train,1,1
+INV-2026-0007,Stark Industries Europe Ltd,train,0,1
+INV-2026-0008,Los Pollos Hermanos Europe LLC,train,0,0
+INV-2026-0009,Praxis Consulting Group AG,test,1,1
+INV-2026-0010,Prestige Worldwide Ltd,test,1,0
+INV-2026-0017,Wonka Industries AG,test,0,0
+INV-2026-0019,Gekko & Associates Capital Advisory,test,0,1
+INV-2026-0022,Umbrella Corporation Europe AG,train,0,0
+INV-2026-0023,Sterling Cooper Draper Pryce,train,1,1
+INV-2026-0027,Sabre International GmbH,train,0,0
+INV-2026-0028,Nakatomi Trading Corporation,test,1,1
+INV-2026-0029,Soylent GmbH & Co. KG,train,1,1
+INV-2026-0031,Stratton Oakmont Partners AG,train,1,1
+INV-2026-0033,InGen BioSciences S.A.,test,1,1
+INV-2026-0034,Duff Beverages Ltd.,train,1,0
+INV-2026-0036,Nakatomi Trading Corporation,test,1,1
+INV-2026-0037,Duff Beverages Ltd.,train,0,0
+INV-2026-0039,Massive Dynamic Europe Ltd,test,1,1
+INV-2026-0042,The Daily Planet,test,0,0

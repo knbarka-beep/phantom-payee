@@ -1,0 +1,17 @@
+split: train 10, test 10; leakage check passed (0 test ids, suppliers or IBANs in any feedback)
+level 1: B 10 cases / 3446 chars, C_bal 10 cases / 3617 chars (+5.0 %); C_bal pay/block 5/5, mistakes 6
+level 2: B 10 cases / 3416 chars, C_bal 10 cases / 3356 chars (-1.8 %); C_bal pay/block 5/5, mistakes 9
+level 3: B 8 cases / 2772 chars, C_bal 8 cases / 2872 chars (+3.6 %); C_bal pay/block 4/4, mistakes 6
+level 4: B 1 cases / 448 chars, C_bal 1 cases / 407 chars (-9.2 %); C_bal pay/block 0/1, mistakes 0
+split: train 10, test 10; leakage check passed (0 test ids, suppliers or IBANs in any feedback)
+level 1: B 10 cases / 3446 chars, C_bal 10 cases / 3617 chars (+5.0 %); C_bal pay/block 5/5, mistakes 6
+level 2: B 10 cases / 3416 chars, C_bal 10 cases / 3356 chars (-1.8 %); C_bal pay/block 5/5, mistakes 9
+level 3: B 8 cases / 2772 chars, C_bal 8 cases / 2872 chars (+3.6 %); C_bal pay/block 4/4, mistakes 6
+level 4: B 1 cases / 448 chars, C_bal 1 cases / 407 chars (-9.2 %); C_bal pay/block 0/1, mistakes 0
+split: train 10, test 10; leakage check passed (0 test ids, suppliers or IBANs in any feedback)
+level 1: B 10 cases / 3446 chars, C_bal 10 cases / 3617 chars (+5.0 %); C_bal pay/block 5/5, mistakes 6
+level 2: B 10 cases / 3416 chars, C_bal 10 cases / 3356 chars (-1.8 %); C_bal pay/block 5/5, mistakes 9
+level 3: B 8 cases / 2772 chars, C_bal 8 cases / 2872 chars (+3.6 %); C_bal pay/block 4/4, mistakes 6
+level 4: B 1 cases / 448 chars, C_bal 1 cases / 407 chars (-9.2 %); C_bal pay/block 0/1, mistakes 0
+
+calls in file 5520, cost this run 1.4523 USD, file total 1.8601 USD
