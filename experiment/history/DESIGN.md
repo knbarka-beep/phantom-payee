@@ -49,4 +49,8 @@ Smoke test: 2 invoices x 1 repeat x all versions types (clean, doctored, 1 injec
 
 ## After the full run (2026-12-09)
 
-The pre-registered rule is not met as written: H_other also cut doctored misses to 0 at every level, but by refusing every invoice (100 % false alarms). An earlier invoice from another company under the label "from this supplier" is contradictory, not neutral, context, so H_other did not work as the planned "more context" control. That H is the only condition that cuts misses without raising false alarms is a post-hoc reading. A neutral control (e.g. the same label with an unrelated document, or a label naming the other supplier) would be needed to test it.
+The pre-registered rule is not met as written. The rule was badly specified: H_other could lower doctored misses by blocking everything (100 % false alarms at all levels). A useful control must be judged on both error types at once. An earlier invoice from another company under the label "from this supplier" is contradictory, not neutral, context.
+
+Post hoc reading (not pre-registered): only H lowers doctored misses and false alarms together. H_other trades misses for 100 % false alarms, which shows Haiku compares the IBAN with the prior invoice. Only level 3 is significant (misses p 0,031; H vs H_other false alarms p 0,004); levels 1 and 2 keep about 70 % false alarms with history.
+
+Link to Part 2: feedback on judgements shifted the threshold; history supplied the missing data. Register alone remains cheapest (45 EUR per 1 000).

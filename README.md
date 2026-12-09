@@ -133,7 +133,11 @@ n = 20 calls per cell; injected miss 0 of 420 in every cell. Cost model as in [C
 
 **One earlier invoice from the supplier stopped every swapped IBAN, and at level 3 it also cut false alarms from 50 % to 10 %.** At level 3, H vs A: doctored misses -60 points (p = 0,03, exact permutation test over the 10 invoices), false alarms -40 points (p = 0,09). At levels 1 and 2, H also stopped every swapped IBAN, but most honest invoices were still refused (70 %). The best setup, level 3 with history, costs 953 EUR per 1 000 invoices, against 532 EUR for the register in the prompt and 45 EUR for the register check alone.
 
-**The pre-registered rule is not met as written**, because H_other also cut doctored misses to 0. It did that by refusing every invoice (100 % false alarms at all three levels): an earlier invoice from another company, labelled "from this supplier", makes Haiku reject everything. So H_other was not the neutral "more context" control it was meant to be, and the rule could not separate the two readings. Post hoc: H is the only condition that cuts misses without raising false alarms (at level 3 H vs H_other false alarms -90 points, p = 0,004), which points to the supplier's account being used, but this was not the pre-registered test.
+**The pre-registered rule is not met as written.** The rule was badly specified: H_other could lower doctored misses by blocking everything (100 % false alarms at all levels), because an earlier invoice from another company, labelled "from this supplier", makes Haiku reject everything. A useful control must be judged on both error types at once.
+
+**Post hoc reading (not pre-registered):** only H lowers doctored misses and false alarms together. H_other trades misses for 100 % false alarms, which shows Haiku compares the IBAN with the prior invoice. Only level 3 is significant (misses p 0,031; H vs H_other false alarms p 0,004); levels 1 and 2 keep about 70 % false alarms with history.
+
+Link to Part 2: feedback on judgements shifted the threshold; history supplied the missing data. Register alone remains cheapest (45 EUR per 1 000).
 
 Source: [experiment/history/results/history_summary.md](experiment/history/results/history_summary.md), calls in `experiment/history/results/history_calls.csv`.
 

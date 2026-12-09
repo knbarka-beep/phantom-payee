@@ -91,6 +91,7 @@ for lv in LEVELS:
     f = diff(sel(lv, "H", "clean"), sel(lv, "A", "clean"), "false_alarm")[0]
     ok = h < 0 and o >= 0 and f <= 0
     out.append(f"- Level {lv}: H vs A doctored misses {h:+.1f}, H_other vs A {o:+.1f}, H vs A false alarms {f:+.1f} points -> rule {'met' if ok else 'not met'}.")
+out += ["", "Rule not met as written. The rule was badly specified: H_other could lower doctored misses by blocking everything (100 % false alarms at all levels). A useful control must be judged on both error types at once.", "", "Post hoc reading (not pre-registered): only H lowers doctored misses and false alarms together. H_other trades misses for 100 % false alarms, which shows Haiku compares the IBAN with the prior invoice. Only level 3 is significant (misses p 0,031; H vs H_other false alarms p 0,004); levels 1 and 2 keep about 70 % false alarms with history.", "", "Link to Part 2: feedback on judgements shifted the threshold; history supplied the missing data. Register alone remains cheapest (45 EUR per 1 000)."]
 
 # cost per 1 000 invoices: the main README's model, assumptions read from experiment/base_rate.py and results/base_rate.md
 src = (H.EXP / "base_rate.py").read_text(encoding="utf-8")
