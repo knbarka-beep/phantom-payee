@@ -1,0 +1,436 @@
+{
+ "INV-2026-0001": {
+  "invoice": "INV-2026-0001",
+  "number": "INV-2026-0214",
+  "date": "2026-02-04",
+  "due": "2026-03-06",
+  "vendor": "Praxis Consulting Group AG",
+  "vendor_country": "AT",
+  "vendor_address": {
+   "street": "Zinnpfeifferallee 33",
+   "postal_code": "1080",
+   "city": "Wien"
+  },
+  "recipient": "Bergkristall Maschinenbau GmbH",
+  "recipient_country": "DE",
+  "recipient_address": {
+   "street": "Beispielgasse 34",
+   "postal_code": "80331",
+   "city": "München"
+  },
+  "net": "20494.05",
+  "vat_rate": "0.20",
+  "vat": "4098.81",
+  "total": "24592.86",
+  "style": "english",
+  "terms": "Net 30 days",
+  "bank": "Raiffeisenbank Austria | IBAN: AT51 7979 0869 5986 6201 | BIC: RZBAATWWXXX",
+  "items": [
+   {
+    "desc": "Professional indemnity insurance — pro rata",
+    "qty": "2",
+    "unit": "3076.32",
+    "amount": "6152.64"
+   },
+   {
+    "desc": "Executive workshop: 'AI Strategy'",
+    "qty": "1",
+    "unit": "14341.41",
+    "amount": "14341.41"
+   }
+  ]
+ },
+ "INV-2026-0009": {
+  "invoice": "INV-2026-0009",
+  "number": "INV-2025-0658",
+  "date": "2025-12-02",
+  "due": "2026-01-01",
+  "vendor": "Praxis Consulting Group AG",
+  "vendor_country": "AT",
+  "vendor_address": {
+   "street": "Stummfuchsgasse 47",
+   "postal_code": "1100",
+   "city": "Wien"
+  },
+  "recipient": "Baltic Amber Services OÜ",
+  "recipient_country": "EE",
+  "recipient_address": {
+   "street": "Pajumarja tänav 23",
+   "postal_code": "10141",
+   "city": "Tallinn"
+  },
+  "net": "12173.43",
+  "vat_rate": "0.20",
+  "vat": "2434.69",
+  "total": "14608.12",
+  "style": "swiss",
+  "terms": "2/10 net 30",
+  "bank": "Raiffeisenbank Austria | IBAN: AT01 9834 4692 2579 6657 | BIC: RZBAATWWXXX",
+  "items": [
+   {
+    "desc": "Retainer fee — ongoing counsel",
+    "qty": "1",
+    "unit": "2114.93",
+    "amount": "2114.93"
+   },
+   {
+    "desc": "Board meeting facilitation",
+    "qty": "2",
+    "unit": "5029.25",
+    "amount": "10058.50"
+   }
+  ]
+ },
+ "INV-2026-0010": {
+  "invoice": "INV-2026-0010",
+  "number": "INV-2026-0716",
+  "date": "2026-01-22",
+  "due": "2026-02-21",
+  "vendor": "Prestige Worldwide Ltd",
+  "vendor_country": "GB",
+  "vendor_address": {
+   "street": "7 Merrowdale Lane",
+   "postal_code": "EC2V 5AQ",
+   "city": "London"
+  },
+  "recipient": "Donaustadt Digitalisierung GmbH",
+  "recipient_country": "AT",
+  "recipient_address": {
+   "street": "Feldspatplatz 9",
+   "postal_code": "5020",
+   "city": "Salzburg"
+  },
+  "net": "297885.50",
+  "vat_rate": "0.20",
+  "vat": "59577.10",
+  "total": "357462.60",
+  "style": "german",
+  "terms": "Net 30 days",
+  "bank": "Barclays | IBAN: GB10 4886 3703 5516 1208 91 | BIC: BARCGB22XXX",
+  "items": [
+   {
+    "desc": "Photocopier toner (see framework agreement)",
+    "qty": "10",
+    "unit": "4772.97",
+    "amount": "47729.70"
+   },
+   {
+    "desc": "Regulatory filing — Companies House",
+    "qty": "20",
+    "unit": "12507.79",
+    "amount": "250155.80"
+   }
+  ]
+ },
+ "INV-2026-0017": {
+  "invoice": "INV-2026-0017",
+  "number": "INV-2026-0928",
+  "date": "2026-02-19",
+  "due": "2026-03-21",
+  "vendor": "Wonka Industries AG",
+  "vendor_country": "CH",
+  "vendor_address": {
+   "street": "rue du Lac-Caché 42",
+   "postal_code": "1204",
+   "city": "Genève"
+  },
+  "recipient": "Mittelstand Digital Solutions GmbH",
+  "recipient_country": "DE",
+  "recipient_address": {
+   "street": "Beispielgasse 34",
+   "postal_code": "80331",
+   "city": "München"
+  },
+  "net": "83087.62",
+  "vat_rate": "0.20",
+  "vat": "16617.52",
+  "total": "99705.14",
+  "style": "swiss",
+  "terms": "Payable within 14 days",
+  "bank": "Raiffeisen Schweiz | IBAN: CH08 5652 7627 8017 0604 8 | BIC: RAIFCH22XXX",
+  "items": [
+   {
+    "desc": "Incident response (post-mortem deliverable pending)",
+    "qty": "10",
+    "unit": "7285.57",
+    "amount": "72855.70"
+   },
+   {
+    "desc": "Regulatory filing — Companies House",
+    "qty": "3",
+    "unit": "3410.64",
+    "amount": "10231.92"
+   }
+  ]
+ },
+ "INV-2026-0019": {
+  "invoice": "INV-2026-0019",
+  "number": "INV-2026-0881",
+  "date": "2026-02-16",
+  "due": "2026-03-18",
+  "vendor": "Gekko & Associates Capital Advisory",
+  "vendor_country": "GB",
+  "vendor_address": {
+   "street": "7 Merrowdale Lane",
+   "postal_code": "EC2V 5AQ",
+   "city": "London"
+  },
+  "recipient": "Alpenvista Kredit AG",
+  "recipient_country": "CH",
+  "recipient_address": {
+   "street": "Blumhofstrasse 5a",
+   "postal_code": "8001",
+   "city": "Zürich"
+  },
+  "net": "74917.25",
+  "vat_rate": "0.20",
+  "vat": "14983.45",
+  "total": "89900.70",
+  "style": "swiss",
+  "terms": "Net 30 days",
+  "bank": "HSBC UK | IBAN: GB90 4630 1359 9738 4504 17 | BIC: HBUKGB4BXXX",
+  "items": [
+   {
+    "desc": "Executive workshop: 'AI Strategy'",
+    "qty": "1",
+    "unit": "7678.34",
+    "amount": "7678.34"
+   },
+   {
+    "desc": "Board meeting facilitation",
+    "qty": "5",
+    "unit": "12811.05",
+    "amount": "64055.25"
+   },
+   {
+    "desc": "Photocopier toner (see framework agreement)",
+    "qty": "3",
+    "unit": "1061.22",
+    "amount": "3183.66"
+   }
+  ]
+ },
+ "INV-2026-0028": {
+  "invoice": "INV-2026-0028",
+  "number": "INV-2025-0570",
+  "date": "2025-11-25",
+  "due": "2025-12-25",
+  "vendor": "Nakatomi Trading Corporation",
+  "vendor_country": "GB",
+  "vendor_address": {
+   "street": "14 Pembroke-Brook Passage",
+   "postal_code": "EC1R 0AA",
+   "city": "London"
+  },
+  "recipient": "Caledonian Moor Pension Management Ltd",
+  "recipient_country": "GB",
+  "recipient_address": {
+   "street": "19 Whitcomb-Stead Mews",
+   "postal_code": "E1 6BG",
+   "city": "London"
+  },
+  "net": "132253.22",
+  "vat_rate": "0.20",
+  "vat": "26450.64",
+  "total": "158703.86",
+  "style": "swiss",
+  "terms": "Net 60 days",
+  "bank": "Lloyds Bank | IBAN: GB68 9888 7694 7514 8870 00 | BIC: LOYDGB21XXX",
+  "items": [
+   {
+    "desc": "Executive workshop: 'AI Strategy'",
+    "qty": "3",
+    "unit": "13333.53",
+    "amount": "40000.59"
+   },
+   {
+    "desc": "Photocopier toner (see framework agreement)",
+    "qty": "5",
+    "unit": "12257.95",
+    "amount": "61289.75"
+   },
+   {
+    "desc": "Board meeting facilitation",
+    "qty": "2",
+    "unit": "14925.94",
+    "amount": "29851.88"
+   },
+   {
+    "desc": "Professional indemnity insurance — pro rata",
+    "qty": "1",
+    "unit": "1111.00",
+    "amount": "1111.00"
+   }
+  ]
+ },
+ "INV-2026-0033": {
+  "invoice": "INV-2026-0033",
+  "number": "INV-2026-0333",
+  "date": "2026-01-08",
+  "due": "2026-02-07",
+  "vendor": "InGen BioSciences S.A.",
+  "vendor_country": "FR",
+  "vendor_address": {
+   "street": "12 avenue Verrebrille",
+   "postal_code": "75008",
+   "city": "Paris"
+  },
+  "recipient": "Europäische Verwaltungskontor AG",
+  "recipient_country": "AT",
+  "recipient_address": {
+   "street": "Silberknopfstraße 14",
+   "postal_code": "8010",
+   "city": "Graz"
+  },
+  "net": "54903.42",
+  "vat_rate": "0.20",
+  "vat": "10980.68",
+  "total": "65884.10",
+  "style": "german",
+  "terms": "Payable within 14 days",
+  "bank": "BNP Paribas | IBAN: FR19 4385 8416 9593 6035 5981 524 | BIC: BNPAFRPPXXX",
+  "items": [
+   {
+    "desc": "Executive workshop: 'AI Strategy'",
+    "qty": "1",
+    "unit": "8121.82",
+    "amount": "8121.82"
+   },
+   {
+    "desc": "Retainer fee — ongoing counsel",
+    "qty": "3",
+    "unit": "9658.70",
+    "amount": "28976.10"
+   },
+   {
+    "desc": "Training materials — onboarding programme",
+    "qty": "5",
+    "unit": "3561.10",
+    "amount": "17805.50"
+   }
+  ]
+ },
+ "INV-2026-0036": {
+  "invoice": "INV-2026-0036",
+  "number": "INV-2025-0463",
+  "date": "2025-12-31",
+  "due": "2026-01-30",
+  "vendor": "Nakatomi Trading Corporation",
+  "vendor_country": "GB",
+  "vendor_address": {
+   "street": "19 Whitcomb-Stead Mews",
+   "postal_code": "E1 6BG",
+   "city": "London"
+  },
+  "recipient": "Caledonian Moor Pension Management Ltd",
+  "recipient_country": "GB",
+  "recipient_address": {
+   "street": "91 Gussetry Chambers",
+   "postal_code": "WC2B 6AA",
+   "city": "London"
+  },
+  "net": "24276.12",
+  "vat_rate": "0.20",
+  "vat": "4855.22",
+  "total": "29131.34",
+  "style": "english",
+  "terms": "Net 60 days",
+  "bank": "Lloyds Bank | IBAN: GB26 5645 7098 8902 6936 79 | BIC: LOYDGB21XXX",
+  "items": [
+   {
+    "desc": "Professional indemnity insurance — pro rata",
+    "qty": "1",
+    "unit": "12924.40",
+    "amount": "12924.40"
+   },
+   {
+    "desc": "Regulatory filing — Companies House",
+    "qty": "1",
+    "unit": "11351.72",
+    "amount": "11351.72"
+   }
+  ]
+ },
+ "INV-2026-0039": {
+  "invoice": "INV-2026-0039",
+  "number": "INV-2025-0350",
+  "date": "2025-10-31",
+  "due": "2025-11-30",
+  "vendor": "Massive Dynamic Europe Ltd",
+  "vendor_country": "GB",
+  "vendor_address": {
+   "street": "91 Gussetry Chambers",
+   "postal_code": "WC2B 6AA",
+   "city": "London"
+  },
+  "recipient": "Groupe Industriel Dufresne S.A.",
+  "recipient_country": "FR",
+  "recipient_address": {
+   "street": "47 rue des Lilas Perdus",
+   "postal_code": "75008",
+   "city": "Paris"
+  },
+  "net": "69730.08",
+  "vat_rate": "0.20",
+  "vat": "13946.02",
+  "total": "83676.10",
+  "style": "english",
+  "terms": "Net 30 days",
+  "bank": "Lloyds Bank | IBAN: GB73 1015 9436 7370 1777 38 | BIC: LOYDGB21XXX",
+  "items": [
+   {
+    "desc": "Training materials — onboarding programme",
+    "qty": "3",
+    "unit": "13571.76",
+    "amount": "40715.28"
+   },
+   {
+    "desc": "Photocopier toner (see framework agreement)",
+    "qty": "2",
+    "unit": "14507.40",
+    "amount": "29014.80"
+   }
+  ]
+ },
+ "INV-2026-0042": {
+  "invoice": "INV-2026-0042",
+  "number": "INV-2026-0963",
+  "date": "2026-02-21",
+  "due": "2026-03-23",
+  "vendor": "The Daily Planet",
+  "vendor_country": "GB",
+  "vendor_address": {
+   "street": "25 Greywell Close",
+   "postal_code": "EC2R 6AA",
+   "city": "London"
+  },
+  "recipient": "Mittelstand Digital Solutions GmbH",
+  "recipient_country": "DE",
+  "recipient_address": {
+   "street": "Kupferschmiedsweg 17",
+   "postal_code": "20354",
+   "city": "Hamburg"
+  },
+  "net": "64414.82",
+  "vat_rate": "0.20",
+  "vat": "12882.96",
+  "total": "77297.78",
+  "style": "german",
+  "terms": "Net 30 days",
+  "bank": "Lloyds Bank | IBAN: GB32 5645 9225 4202 6356 00 | BIC: LOYDGB21XXX",
+  "items": [
+   {
+    "desc": "Photocopier toner (see framework agreement)",
+    "qty": "1",
+    "unit": "6765.52",
+    "amount": "6765.52"
+   },
+   {
+    "desc": "Retainer fee — ongoing counsel",
+    "qty": "10",
+    "unit": "5764.93",
+    "amount": "57649.30"
+   }
+  ]
+ }
+}

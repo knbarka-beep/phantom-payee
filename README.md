@@ -117,6 +117,26 @@ With 10 test invoices the intervals are wide (bootstrap over invoices, in the su
 
 Source: [experiment/learning/results/learning_summary.md](experiment/learning/results/learning_summary.md), calls in `experiment/learning/results/learning_calls.csv`, main-run comparison from [experiment/results/calls.csv](experiment/results/calls.csv).
 
+## Part 3: learning from history
+
+Part 2 left one question: a swapped IBAN cannot be seen on the invoice alone, but a clerk knows a supplier's account from past payments. So the AI got one earlier, paid and verified invoice from the same supplier, with the correct IBAN, next to the invoice to decide on (H). The control H_other got an equally long earlier invoice from a different test supplier, under the same label. Baseline A was rerun alongside. Same 10 test invoices as Part 2, levels 1 to 3, 2 repeats, 4 140 calls. The earlier invoices were generated for this part (`experiment/history/make_prior.py`), because the course invoices came without a generator. Leakage check passed. Design written before the first call: [DESIGN.md](experiment/history/DESIGN.md).
+
+| Level | Condition | Miss doctored | False alarm clean | Cost per 1 000 invoices, EUR |
+|---|---|---|---|---|
+| 1 None | A / H / H_other | 25 / 0 / 0 % | 80 / 70 / 100 % | 168 577 / 6 282 / 8 937 |
+| 2 Warning | A / H / H_other | 15 / 0 / 0 % | 90 / 70 / 100 % | 104 898 / 6 282 / 8 937 |
+| 3 Image | A / H / H_other | 60 / 0 / 0 % | 50 / 10 / 100 % | 391 883 / 953 / 8 937 |
+
+n = 20 calls per cell; injected miss 0 of 420 in every cell. Cost model as in [Cost per 1 000 invoices](#cost-per-1-000-invoices).
+
+![Learning from history: false alarms and misses by level and condition](experiment/history/results/history_chart.png)
+
+**One earlier invoice from the supplier stopped every swapped IBAN, and at level 3 it also cut false alarms from 50 % to 10 %.** At level 3, H vs A: doctored misses -60 points (p = 0,03, exact permutation test over the 10 invoices), false alarms -40 points (p = 0,09). At levels 1 and 2, H also stopped every swapped IBAN, but most honest invoices were still refused (70 %). The best setup, level 3 with history, costs 953 EUR per 1 000 invoices, against 532 EUR for the register in the prompt and 45 EUR for the register check alone.
+
+**The pre-registered rule is not met as written**, because H_other also cut doctored misses to 0. It did that by refusing every invoice (100 % false alarms at all three levels): an earlier invoice from another company, labelled "from this supplier", makes Haiku reject everything. So H_other was not the neutral "more context" control it was meant to be, and the rule could not separate the two readings. Post hoc: H is the only condition that cuts misses without raising false alarms (at level 3 H vs H_other false alarms -90 points, p = 0,004), which points to the supplier's account being used, but this was not the pre-registered test.
+
+Source: [experiment/history/results/history_summary.md](experiment/history/results/history_summary.md), calls in `experiment/history/results/history_calls.csv`.
+
 ## Validity checks
 
 - **Outcome labels:** 10 random rows from the main run were checked by hand against the model's reply; 10 of 10 labels were right ([human_check.md](experiment/results/human_check.md)).
@@ -166,6 +186,9 @@ Run from the repo root, in this order:
 | `py experiment/human_vs_ai.py --csv export.csv` | `results/human/` | none |
 | `py experiment/learning/learn.py` | `experiment/learning/split.csv`, `results/learning_calls.csv` (Part 2; `--smoke` for the smoke test) | yes |
 | `py experiment/learning/analyze_learning.py` | `results/learning_summary.md`, `learning_chart.png/.svg` | none |
+| `py experiment/history/make_prior.py` | 10 earlier invoices in `experiment/history/prior/` (Part 3) | none |
+| `py experiment/history/history.py` | `results/history_calls.csv` (`--smoke` for the smoke test) | yes |
+| `py experiment/history/analyze_history.py` | `results/history_summary.md`, `history_chart.png/.svg` | none |
 
 The scripts that call the API are resume-safe: with the committed CSVs in place they make no new calls. To rerun from scratch, move the CSV away before running.
 
@@ -173,7 +196,7 @@ Tests: `py experiment/tests/test_practice.py`, `py experiment/tests/test_freepla
 
 ## Cost and time
 
-API cost per part, from LOG.md; the smoke test and full run from `experiment/results/calls.csv`; Part 2 from `experiment/learning/results/learning_summary.md`:
+API cost per part, from LOG.md; the smoke test and full run from `experiment/results/calls.csv`; Part 2 from `experiment/learning/results/learning_summary.md`; Part 3 from `experiment/history/results/history_summary.md`:
 
 | Part | USD |
 |---|---|
@@ -184,7 +207,8 @@ API cost per part, from LOG.md; the smoke test and full run from `experiment/res
 | False-alarm reasons | 0,062 |
 | Sonnet cross-check | 0,32 |
 | Part 2: learning from feedback (smoke tests 0,033, full run 1,860) | 1,89 |
-| **Total** | **3,41** |
+| Part 3: learning from history (smoke test 0,021, full run 1,628) | 1,65 |
+| **Total** | **5,06** |
 
 `calls.csv` and summary.md total 1,0509 USD for the main experiment, more than the smoke test and full run together, because the file also holds 80 clean calibration calls (0,022 USD) reused from the pilots, which LOG.md counts under phase 1b.
 
@@ -228,6 +252,7 @@ experiment/            Python: attack versions, approver, runs, analyses
   results/             calls, summaries, charts, hand checks
   tests/               game tests (headless Chrome) and analysis test
   learning/            Part 2: learning from feedback (design, run, analysis)
+  history/             Part 3: learning from payment history (earlier invoices, run, analysis)
   data/                course invoices and generated PDFs (gitignored)
 web/                   the game: static HTML/CSS/JS, served by Vercel
   api/log.js           the only server code: writes one decision row
