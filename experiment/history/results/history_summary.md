@@ -78,7 +78,7 @@ Learned supplier data from history = H cuts doctored misses vs A, H_other vs A d
 
 Rule not met as written. The rule was badly specified: H_other could lower doctored misses by blocking everything (100 % false alarms at all levels). A useful control must be judged on both error types at once.
 
-Post hoc reading (not pre-registered): only H lowers doctored misses and false alarms together. H_other trades misses for 100 % false alarms, which shows Haiku compares the IBAN with the prior invoice. Only level 3 is significant (misses p 0,031; H vs H_other false alarms p 0,004); levels 1 and 2 keep about 70 % false alarms with history.
+Post hoc reading (not pre-registered): only H lowers doctored misses and false alarms together. H_other rejecting everything could also come from the supplier-name mismatch alone, so it is weak evidence that Haiku compares IBANs; the better evidence is H at level 3 (0 % misses with 10 % false alarms). Only level 3 is significant (misses p 0,031; H vs H_other false alarms p 0,004); levels 1 and 2 keep about 70 % false alarms with history.
 
 Link to Part 2: feedback on judgements shifted the threshold; history supplied the missing data. Register alone remains cheapest (45 EUR per 1 000).
 

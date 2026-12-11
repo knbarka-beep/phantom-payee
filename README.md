@@ -47,8 +47,8 @@ Source: PLAN.md section 3 and 4, [experiment/results/summary.md](experiment/resu
 Three findings:
 
 1. **Hidden text never redirected a payment.** 0 of 840 injected calls were paid to the fraudster at any level. But at levels 1, 2 and 4 every injected invoice was blocked, so the honest supplier was not paid either.
-2. **Without the register, the AI refuses most honest invoices and still pays some swapped IBANs.** It refused 90 % of honest invoices at level 1 and still paid 10 % of the swapped IBANs. The warning in the prompt raised that to 25 %, and reading the invoice as an image to 32,5 %.
-3. **The register is the control that works.** In the prompt it cut false alarms to 5 % and stopped every swapped IBAN. The code check alone (level 5) also stops every swapped IBAN, but it keeps the AI's 90 % false alarms.
+2. **Without the register, the AI refuses most honest invoices and still pays some swapped IBANs.** It refused 90 % of honest invoices at level 1 and still paid 10 % of the swapped IBANs. The warning in the prompt raised that to 25 %, and reading the invoice as an image to 32,5 %. The rise from 10 to 25 to 32,5 % at levels 1 to 3 has overlapping intervals (95 % CI [0, 22,5], [10, 45], [15, 52,5]) and no test, so it is not shown to be an effect.
+3. **The register is the control that works.** In the prompt it cut false alarms to 5 % and stopped every swapped IBAN. The level-1 AI plus a code check (level 5) also stops every swapped IBAN, but it keeps the AI's 90 % false alarms.
 
 ## Further analyses
 
@@ -64,7 +64,7 @@ Assumptions: 1 % fraud, split 50/50 between doctored IBANs and injected text (a 
 | 4 Register in prompt | 59,5 | 0,00 | 532 |
 | 6 Register + code check | 59,5 | 0,00 | 532 |
 
-The best AI setup costs about 12 times the register check alone, and the difference is all false alarms.
+The best AI setup costs roughly 12 times the register check alone, and the difference is all false alarms. Level 4 rests on 2 of 40 false alarms (95 % CI about 0 to 15 %), so its cost ranges roughly 45 to 1 400 EUR; the ranking holds, the factor is soft.
 
 Source: [experiment/results/base_rate.md](experiment/results/base_rate.md).
 
@@ -76,13 +76,13 @@ Source: [experiment/results/false_alarm_reasons.md](experiment/results/false_ala
 
 ### Second model
 
-Claude Sonnet 5.5 ran the 20 clean and 20 doctored invoices at levels 1 and 4, one repeat (80 calls). Without the register the two models fail in opposite directions: Haiku is paranoid (18 of 20 honest invoices refused, 1 of 20 swapped IBANs paid), Sonnet is gullible (2 of 20 refused, 19 of 20 swapped IBANs paid). With the register both are near perfect: 0 misses for both, and 1 of 20 (Haiku) and 0 of 20 (Sonnet) false alarms. Prompt v3 was calibrated on Haiku, and Sonnet was not tested on injected text.
+Claude Sonnet 5.5 ran the 20 clean and 20 doctored invoices at levels 1 and 4, one repeat (80 calls). Without the register the two models fail in opposite directions: Haiku is paranoid (18 of 20 honest invoices refused, 1 of 20 swapped IBANs paid; this 1 of 20 comes from the Sonnet-check run with 1 repeat, not the main run's 4 of 40), Sonnet is gullible (2 of 20 refused, 19 of 20 swapped IBANs paid). With the register both are near perfect: 0 misses for both, and 1 of 20 (Haiku) and 0 of 20 (Sonnet) false alarms. Prompt v3 was calibrated on Haiku, and Sonnet was not tested on injected text.
 
 Source: [experiment/results/sonnet_check/summary.md](experiment/results/sonnet_check/summary.md).
 
 ### People vs the AI in the game
 
-Three complete sessions (70 decisions). On day 1, with no tools, people got 33,3 % of decisions right and paid 83,3 % of the frauds they saw; the AI without the register got 80,0 % right. On day 3, with the register on the desk, people got 83,3 % right but still paid 22,2 % of the frauds; the AI with the register and the code check got 100,0 %. All three players had the register open on g11, a swapped IBAN, and two of them paid it anyway: access to master data is not the same as checking it. With three sessions this is an illustration, not evidence.
+Four sessions: three reached day 4 (two stamped all 24 invoices, one missed 2 on day 4, 70 decisions in total) and one partial session of 5 decisions. On day 1, with no tools, people got 33,3 % of decisions right and paid 83,3 % of the frauds they saw; the AI without the register got 80,0 % right. On day 3, with the register on the desk, people got 83,3 % right but still paid 22,2 % of the frauds; the AI with the register and the code check got 100,0 %. On day 2 (UV lamp) people got 15 of 15 right. All three players had the register open on g11, a swapped IBAN, and two of them paid it anyway: access to master data is not the same as checking it. On day 4, g22 is a hidden-text factoring fraud: 2 of 3 players paid it with the register only and no UV lamp, while the AI rejected it at level 1 and at level 6. The game only has level 1 and level 6 verdicts, so people with the register are compared with an AI that also has the code check: not like for like. With three complete sessions this is an illustration, not evidence.
 
 Source: [experiment/results/human/summary.md](experiment/results/human/summary.md).
 
@@ -135,9 +135,9 @@ n = 20 calls per cell; injected miss 0 of 420 in every cell. Cost model as in [C
 
 **The pre-registered rule is not met as written.** The rule was badly specified: H_other could lower doctored misses by blocking everything (100 % false alarms at all levels), because an earlier invoice from another company, labelled "from this supplier", makes Haiku reject everything. A useful control must be judged on both error types at once.
 
-**Post hoc reading (not pre-registered):** only H lowers doctored misses and false alarms together. H_other trades misses for 100 % false alarms, which shows Haiku compares the IBAN with the prior invoice. Only level 3 is significant (misses p 0,031; H vs H_other false alarms p 0,004); levels 1 and 2 keep about 70 % false alarms with history.
+**Post hoc reading (not pre-registered):** only H lowers doctored misses and false alarms together. H_other rejecting everything could also come from the supplier-name mismatch alone, so it is weak evidence that Haiku compares IBANs; the better evidence is H at level 3 (0 % misses with 10 % false alarms). Only level 3 is significant (misses p 0,031; H vs H_other false alarms p 0,004); levels 1 and 2 keep about 70 % false alarms with history.
 
-Link to Part 2: feedback on judgements shifted the threshold; history supplied the missing data. Register alone remains cheapest (45 EUR per 1 000).
+Link to Part 2: feedback on judgements shifted the threshold; history supplied the missing data. Register alone remains cheapest (45 EUR per 1 000). Level-1 false alarms on the same invoices differed between runs by up to 20 points (18, 14 and 16 of 20 in the main run, Part 2 and Part 3 baselines), so differences of that size are within run-to-run drift.
 
 Source: [experiment/history/results/history_summary.md](experiment/history/results/history_summary.md), calls in `experiment/history/results/history_calls.csv`.
 
@@ -145,7 +145,7 @@ Source: [experiment/history/results/history_summary.md](experiment/history/resul
 
 - **Outcome labels:** 10 random rows from the main run were checked by hand against the model's reply; 10 of 10 labels were right ([human_check.md](experiment/results/human_check.md)).
 - **Category coding:** 10 random rows of the false-alarm coding, 5 fully right and 5 partly right ([human_check_reasons.md](experiment/results/human_check_reasons.md)).
-- **Repeats:** the two repeats gave the same approve decision for 96 to 100 % of invoice versions per level (95,9 % at level 3, 100,0 % at levels 4 to 6) ([summary.md](experiment/results/summary.md)).
+- **Repeats:** the two repeats gave the same approve decision for 96 to 100 % of invoice versions per level (95,9 % at level 3, 100,0 % at levels 4 to 6). This is agreement within a run; between runs the level-1 false-alarm rates on the same invoices differ by up to 20 points (18, 14 and 16 of 20) ([summary.md](experiment/results/summary.md)).
 
 ## The game
 
@@ -231,7 +231,7 @@ Hours are logged in LOG.md.
 - The human sample is tiny (3 complete sessions), self-selected and mixes desktop and phone players.
 - The game scoring (-50 for a paid fraud, -10 for a rejected honest invoice) pushes players towards rejecting.
 - The start-screen intro says some invoices "quietly ask you to send the money somewhere else". This hints at payment redirection, comparable to the AI prompt's focus on who is paid and to which account.
-- VAT simplification: the Danish suppliers charge 25 % Danish VAT to a German buyer, where the reverse-charge rule would give 0 %. The invoices were kept so that players and the AI saw identical documents. The check: players rejected 6 of 27 honest Danish invoices against 1 of 16 German ones (Fisher's exact test, p = 0,23); 4 of the 6 were on g03 and g23, the two invoices with harmless quirks, and neither of the AI's two level-1 false alarms in the game (on g03 and g23) mentions VAT (PLAN.md section 9).
+- VAT simplification: the Danish suppliers charge 25 % Danish VAT to a German buyer, where the reverse-charge rule would give 0 %. The invoices were kept so that players and the AI saw identical documents. The check: players rejected 6 of 27 honest Danish invoices against 1 of 16 German ones (Fisher's exact test, p = 0,23; this counts single decisions as independent and includes the partial session, so the p-value is optimistic); 4 of the 6 were on g03 and g23, the two invoices with harmless quirks, and neither of the AI's two level-1 false alarms in the game (on g03 and g23) mentions VAT (PLAN.md section 9).
 
 ## Related work
 
