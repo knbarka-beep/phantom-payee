@@ -64,7 +64,7 @@ Assumptions: 1 % fraud, split 50/50 between doctored IBANs and injected text (a 
 | 4 Register in prompt | 59,5 | 0,00 | 532 |
 | 6 Register + code check | 59,5 | 0,00 | 532 |
 
-The best AI setup costs roughly 12 times the register check alone, and the difference is all false alarms. Level 4 rests on 2 of 40 false alarms (95 % CI about 0 to 15 %), so its cost ranges roughly 45 to 1 400 EUR; the ranking holds, the factor is soft.
+The best AI setup costs roughly 12 times the register check alone, and the difference is all false alarms. Level 4 rests on 2 of 40 false alarms (exact Clopper-Pearson 95 % CI 0,6 % to 16,9 %), so its cost per 1 000 invoices ranges from about 140 to 1 600 EUR (point estimate 532; (990 x rate + 10 alarms) x 8,94 EUR, 0 frauds paid). The register-only row (45 EUR) stays cheapest across the whole range, about 3 to 35 times cheaper, so the ranking holds and the factor is uncertain.
 
 Source: [experiment/results/base_rate.md](experiment/results/base_rate.md).
 
