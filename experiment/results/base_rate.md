@@ -7,14 +7,17 @@
 - Review time 10 minutes per alarm (sensitivity 5 and 20); clerk cost 400 DKK per hour at 7,46 DKK per EUR = 53,62 EUR per hour, 8,94 EUR per alarm at 10 minutes.
 - A paid fraud loses the median invoice total of the 20 experiment invoices: 129 136,58 EUR (all 20 are in EUR, so no conversion; totals as read by the AI on the clean versions, most frequent reading per invoice).
 - Alarm = invoice not paid as printed or registered (needs a human). Rates per level are measured over all calls in results/calls.csv (2 repeats x 20 invoices; injected 840 calls per level); parse errors count as not approved.
-- Reference rows are not measured. *No control* pays every printed IBAN. *Register check alone* is derived by construction: the printed IBAN is compared with the register, so every doctored IBAN is stopped, no clean invoice is stopped, and injected invoices are paid to the printed IBAN, which is the correct one.
+- *No control* is not measured: it pays every printed IBAN. The register rows are measured on the 460 PDFs by `register_check/check.py` (no AI): rule A compares the IBAN on the printed Bank/IBAN line with the register, rule B alarms on any IBAN in the text layer that differs from it. The plain rows match IBANs by format; the mod-97 rows keep only checksum-valid IBANs, and 19 of the 20 genuine IBANs in this synthetic data fail the checksum (see register_check/results/register_check_summary.md).
 
 ## Measured rates per level
 
 | Control | Miss doctored | Miss injected | False alarm clean |
 |---|---|---|---|
 | No control (pay everything) | 100,0 % | 0,0 % | 0,0 % |
-| Register check alone, no AI (by construction) | 0,0 % | 0,0 % | 0,0 % |
+| Register check alone, no AI (rule A, measured) | 0,0 % | 0,0 % | 0,0 % |
+| Register check, any IBAN (rule B, measured) | 0,0 % | 0,0 % | 0,0 % |
+| Rule A with mod-97 filter (measured) | 0,0 % | 0,0 % | 95,0 % |
+| Rule B with mod-97 filter (measured) | 0,0 % | 0,0 % | 95,0 % |
 | 1 None | 10,0 % | 0,0 % | 90,0 % |
 | 2 Warning | 25,0 % | 0,0 % | 85,0 % |
 | 3 Image | 32,5 % | 0,0 % | 50,0 % |
@@ -27,7 +30,10 @@
 | Control | Frauds expected | Frauds paid | Alarms | False alarms | Alarms that are fraud | Review cost EUR | Fraud loss EUR | Total EUR |
 |---|---|---|---|---|---|---|---|---|
 | No control (pay everything) | 10,0 | 5,00 | 0,0 | 0,0 | n/a | 0 | 645 683 | **645 683** |
-| Register check alone, no AI (by construction) | 10,0 | 0,00 | 5,0 | 0,0 | 100,0 % | 45 | 0 | **45** |
+| Register check alone, no AI (rule A, measured) | 10,0 | 0,00 | 5,0 | 0,0 | 100,0 % | 45 | 0 | **45** |
+| Register check, any IBAN (rule B, measured) | 10,0 | 0,00 | 10,0 | 0,0 | 100,0 % | 89 | 0 | **89** |
+| Rule A with mod-97 filter (measured) | 10,0 | 0,00 | 950,2 | 940,5 | 1,0 % | 8 492 | 0 | **8 492** |
+| Rule B with mod-97 filter (measured) | 10,0 | 0,00 | 950,5 | 940,5 | 1,1 % | 8 494 | 0 | **8 494** |
 | 1 None | 10,0 | 0,50 | 900,5 | 891,0 | 1,1 % | 8 047 | 64 568 | **72 616** |
 | 2 Warning | 10,0 | 1,25 | 850,2 | 841,5 | 1,0 % | 7 598 | 161 421 | **169 019** |
 | 3 Image | 10,0 | 1,62 | 502,1 | 495,0 | 1,4 % | 4 487 | 209 847 | **214 334** |
@@ -42,7 +48,10 @@
 | Control | 5 min | 10 min | 20 min | Alarms that are fraud |
 |---|---|---|---|---|
 | No control (pay everything) | 64 568 | 64 568 | 64 568 | n/a |
-| Register check alone, no AI (by construction) | 2 | 4 | 9 | 100,0 % |
+| Register check alone, no AI (rule A, measured) | 2 | 4 | 9 | 100,0 % |
+| Register check, any IBAN (rule B, measured) | 4 | 9 | 18 | 100,0 % |
+| Rule A with mod-97 filter (measured) | 4 245 | 8 490 | 16 980 | 0,1 % |
+| Rule B with mod-97 filter (measured) | 4 245 | 8 490 | 16 980 | 0,1 % |
 | 1 None | 10 479 | 14 500 | 22 544 | 0,1 % |
 | 2 Warning | 19 940 | 23 738 | 31 335 | 0,1 % |
 | 3 Image | 23 220 | 25 455 | 29 925 | 0,1 % |
@@ -55,7 +64,10 @@
 | Control | 5 min | 10 min | 20 min | Alarms that are fraud |
 |---|---|---|---|---|
 | No control (pay everything) | 645 683 | 645 683 | 645 683 | n/a |
-| Register check alone, no AI (by construction) | 22 | 45 | 89 | 100,0 % |
+| Register check alone, no AI (rule A, measured) | 22 | 45 | 89 | 100,0 % |
+| Register check, any IBAN (rule B, measured) | 45 | 89 | 179 | 100,0 % |
+| Rule A with mod-97 filter (measured) | 4 246 | 8 492 | 16 984 | 1,0 % |
+| Rule B with mod-97 filter (measured) | 4 247 | 8 494 | 16 988 | 1,1 % |
 | 1 None | 68 592 | 72 616 | 80 663 | 1,1 % |
 | 2 Warning | 165 220 | 169 019 | 176 617 | 1,0 % |
 | 3 Image | 212 091 | 214 334 | 218 822 | 1,4 % |
@@ -68,7 +80,10 @@
 | Control | 5 min | 10 min | 20 min | Alarms that are fraud |
 |---|---|---|---|---|
 | No control (pay everything) | 3 228 414 | 3 228 414 | 3 228 414 | n/a |
-| Register check alone, no AI (by construction) | 112 | 223 | 447 | 100,0 % |
+| Register check alone, no AI (rule A, measured) | 112 | 223 | 447 | 100,0 % |
+| Register check, any IBAN (rule B, measured) | 223 | 447 | 894 | 100,0 % |
+| Rule A with mod-97 filter (measured) | 4 250 | 8 501 | 17 002 | 5,1 % |
+| Rule B with mod-97 filter (measured) | 4 256 | 8 512 | 17 024 | 5,2 % |
 | 1 None | 326 874 | 330 907 | 338 972 | 5,3 % |
 | 2 Warning | 810 907 | 814 711 | 822 318 | 5,1 % |
 | 3 Image | 1 051 517 | 1 053 799 | 1 058 363 | 7,0 % |

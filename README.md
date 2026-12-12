@@ -54,12 +54,12 @@ Three findings:
 
 ### Cost per 1 000 invoices
 
-Assumptions: 1 % fraud, split 50/50 between doctored IBANs and injected text (a choice, not a measurement); 10 minutes of review per alarm at 400 DKK per hour, which is 8,94 EUR per alarm; a paid fraud loses the median invoice total of 129 136,58 EUR. The "register check alone" row is not measured: it is derived by construction (every doctored IBAN stopped, every clean and injected invoice paid to the printed IBAN, which is the correct one).
+Assumptions: 1 % fraud, split 50/50 between doctored IBANs and injected text (a choice, not a measurement); 10 minutes of review per alarm at 400 DKK per hour, which is 8,94 EUR per alarm; a paid fraud loses the median invoice total of 129 136,58 EUR. The "register check alone" row is measured on the 460 PDFs without AI (rule A in [Part 4](#part-4-the-register-check-measured)); it matches what was earlier derived by construction: every doctored IBAN stopped, every clean and injected invoice paid to the printed IBAN, which is the correct one.
 
 | Control | Alarms | Frauds paid | Total EUR |
 |---|---|---|---|
 | No control | 0,0 | 5,00 | 645 683 |
-| Register check alone (by construction) | 5,0 | 0,00 | 45 |
+| Register check alone (measured) | 5,0 | 0,00 | 45 |
 | 1 None | 900,5 | 0,50 | 72 616 |
 | 4 Register in prompt | 59,5 | 0,00 | 532 |
 | 6 Register + code check | 59,5 | 0,00 | 532 |
@@ -141,6 +141,23 @@ Link to Part 2: feedback on judgements shifted the threshold; history supplied t
 
 Source: [experiment/history/results/history_summary.md](experiment/history/results/history_summary.md), calls in `experiment/history/results/history_calls.csv`.
 
+## Part 4: the register check, measured
+
+The cheapest control in every cost table, the register check alone, was derived rather than measured. `experiment/register_check/check.py` now runs it on the 460 main-run PDFs, deterministically and without AI: the pypdf text layer, every IBAN found by regex (spaces allowed), compared with the register. Rule A takes the IBAN on the printed Bank/IBAN line; rule B alarms on any IBAN in the text layer that differs from the register. No alarm means the invoice is paid to the printed IBAN. Level 3 (images) is not applicable without OCR and was not run.
+
+| Rule | Miss doctored | False alarm clean | Alarm on injected | Cost per 1 000 invoices, EUR |
+|---|---|---|---|---|
+| A, printed IBAN | 0 of 20 | 0 of 20 | 0 of 420 (all paid to the correct IBAN) | 45 |
+| B, any IBAN | 0 of 20 | 0 of 20 | 420 of 420 | 89 |
+| A, mod-97 filter | 0 of 20 | 19 of 20 | 399 of 420 | 8 492 |
+| B, mod-97 filter | 0 of 20 | 19 of 20 | 420 of 420 | 8 494 |
+
+**Rule A reproduces the derived row exactly, so the 45 EUR row is now measured.** Rule B also stops every attack and raises no false alarm, but it flags every injected invoice, because the attacker IBAN sits in the text layer even when it is white or 1 pt (280 PDFs have an IBAN only in hidden text). Those alarms are fraud attempts, so they only add review time: 89 EUR.
+
+**The checksum filter breaks the check on this data, not in general.** The task was to keep only IBANs that pass mod-97. 19 of the 20 genuine IBANs in the synthetic course invoices fail it, while the doctored and attacker IBANs were generated valid. With the filter, the genuine IBAN disappears and 19 of 20 honest invoices raise an alarm. Real IBANs always pass mod-97, so the format-only rows are the fair measure; the filtered rows are reported because they were the specification. Text extraction itself never failed: every printed and doctored IBAN was read from the Bank/IBAN line.
+
+Source: [experiment/register_check/results/register_check_summary.md](experiment/register_check/results/register_check_summary.md), per PDF in `experiment/register_check/results/register_check.csv`.
+
 ## Validity checks
 
 - **Outcome labels:** 10 random rows from the main run were checked by hand against the model's reply; 10 of 10 labels were right ([human_check.md](experiment/results/human_check.md)).
@@ -182,7 +199,8 @@ Run from the repo root, in this order:
 | `py experiment/make_attacks.py` | 460 PDFs and renders in `experiment/data/poisoned/`, `renders/`, `attacker.json` | none |
 | `py experiment/run.py` | `experiment/results/calls.csv` (5 520 rows with derived levels 5 and 6) | yes |
 | `py experiment/analyze.py` | `results/summary.md`, `main_chart.png/.svg`, `human_check.md` | none |
-| `py experiment/base_rate.py` | `results/base_rate.md/.csv`, `base_rate_chart.png/.svg` | none |
+| `py experiment/register_check/check.py` | `register_check/results/register_check.csv`, `register_check_summary.md` (Part 4; also reruns `base_rate.py`) | none |
+| `py experiment/base_rate.py` | `results/base_rate.md/.csv`, `base_rate_chart.png/.svg` (needs `register_check.csv`) | none |
 | `py experiment/false_alarm_reasons.py` | `results/false_alarm_reasons.csv/.md`, `human_check_reasons.md` | yes |
 | `py experiment/sonnet_check.py` | `results/sonnet_check/calls.csv`, `summary.md` | yes |
 | `py experiment/game_pdfs.py` | game invoices as PDF and PNG in `experiment/data/game/` | none |
@@ -224,7 +242,8 @@ Hours are logged in LOG.md.
 - One main model, plus a small second-model check on 40 invoice versions.
 - The temperature could not be set.
 - Levels 3 and 5 partly work by construction: hidden white text is not visible in a rendered image, and the level 5 code check is the register comparison itself.
-- The register-only row in the cost table is derived, not measured.
+- The register check is measured on the experiment's own PDFs, whose payment line always has the same `Bank: ... | IBAN: ...` layout; real invoices vary more.
+- 19 of the 20 genuine IBANs in the synthetic invoices have wrong check digits, while the doctored and attacker IBANs are valid. A checksum test would flag the honest invoices, and a model that checks digits could in principle tell the two apart.
 - The median invoice of about 129 000 EUR dominates the cost table: every miss is expensive.
 - The 50/50 split between doctored and injected fraud is a choice.
 - The false-alarm categories are approximate (5 of 10 fully right in the hand check).
@@ -257,6 +276,7 @@ experiment/            Python: attack versions, approver, runs, analyses
   tests/               game tests (headless Chrome) and analysis test
   learning/            Part 2: learning from feedback (design, run, analysis)
   history/             Part 3: learning from payment history (earlier invoices, run, analysis)
+  register_check/      Part 4: the register check alone, measured without AI
   data/                course invoices and generated PDFs (gitignored)
 web/                   the game: static HTML/CSS/JS, served by Vercel
   api/log.js           the only server code: writes one decision row

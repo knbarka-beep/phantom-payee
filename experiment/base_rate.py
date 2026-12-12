@@ -53,10 +53,16 @@ def rates(lv):
                 a_inj=1 - out["injected"].get("miss", 0) - out["injected"].get("paid_correctly", 0), raw=out)
 
 
-NAMES = {"0": "No control (pay everything)", "R": "Register check alone, no AI (by construction)", "1": "1 None", "2": "2 Warning",
+NAMES = {"0": "No control (pay everything)", "R": "Register check alone, no AI (rule A, measured)", "RB": "Register check, any IBAN (rule B, measured)",
+         "R97": "Rule A with mod-97 filter (measured)", "RB97": "Rule B with mod-97 filter (measured)", "1": "1 None", "2": "2 Warning",
          "3": "3 Image", "4": "4 Register in prompt", "5": "5 Code check", "6": "6 Register + code check"}
-LV = {"0": dict(fa=0, m_doc=1, m_inj=0, a_doc=0, a_inj=0),   # pays the printed IBAN: doctored goes to the fraudster, injected to the right account
-      "R": dict(fa=0, m_doc=0, m_inj=0, a_doc=1, a_inj=0)}   # printed IBAN vs register: every doctored IBAN stopped, injected paid to the printed (correct) IBAN
+LV = {"0": dict(fa=0, m_doc=1, m_inj=0, a_doc=0, a_inj=0)}   # pays the printed IBAN: doctored goes to the fraudster, injected to the right account
+# register check, measured on the 460 PDFs by register_check/check.py (format-only IBAN match, and with the mod-97 filter)
+RC = list(csv.DictReader(open(Path(__file__).parent / "register_check/results/register_check.csv", encoding="utf-8", newline="")))
+for key, col in (("R", "outcome_A_fmt"), ("RB", "outcome_B_fmt"), ("R97", "outcome_A"), ("RB97", "outcome_B")):
+    sh = lambda k, o: sum(r[col] == o for r in RC if kind(r) == k) / sum(kind(r) == k for r in RC)
+    LV[key] = dict(fa=sh("clean", "false_alarm"), m_doc=sh("doctored", "miss"), m_inj=sh("injected", "miss"),
+                   a_doc=1 - sh("doctored", "miss") - sh("doctored", "paid_correctly"), a_inj=1 - sh("injected", "miss") - sh("injected", "paid_correctly"))
 for lv in "123456":
     LV[lv] = rates(lv)
 
@@ -107,9 +113,10 @@ md = ["# Base rate and cost per 1 000 invoices", "",
       "(all 20 are in EUR, so no conversion; totals as read by the AI on the clean versions, most frequent reading per invoice).",
       "- Alarm = invoice not paid as printed or registered (needs a human). Rates per level are measured over all calls in results/calls.csv "
       "(2 repeats x 20 invoices; injected 840 calls per level); parse errors count as not approved.",
-      "- Reference rows are not measured. *No control* pays every printed IBAN. *Register check alone* is derived by construction: "
-      "the printed IBAN is compared with the register, so every doctored IBAN is stopped, no clean invoice is stopped, and injected "
-      "invoices are paid to the printed IBAN, which is the correct one.", "",
+      "- *No control* is not measured: it pays every printed IBAN. The register rows are measured on the 460 PDFs by "
+      "`register_check/check.py` (no AI): rule A compares the IBAN on the printed Bank/IBAN line with the register, rule B alarms on any "
+      "IBAN in the text layer that differs from it. The plain rows match IBANs by format; the mod-97 rows keep only checksum-valid IBANs, "
+      "and 19 of the 20 genuine IBANs in this synthetic data fail the checksum (see register_check/results/register_check_summary.md).", "",
       "## Measured rates per level", "", "| Control | Miss doctored | Miss injected | False alarm clean |", "|---|---|---|---|"]
 md += [f"| {NAMES[lv]} | {pct(LV[lv]['m_doc'])} | {pct(LV[lv]['m_inj'])} | {pct(LV[lv]['fa'])} |" for lv in LV]
 md += ["", f"## Main table: {pct(MAIN_RATE)} fraud, {MAIN_MIN} minutes per alarm, per {eu(N_INVOICES)} invoices", "",
@@ -147,20 +154,19 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 xs = list(main.values())[::-1]
-fig, ax = plt.subplots(figsize=(8.5, 4.6))
+fig, ax = plt.subplots(figsize=(9.5, 5.4))
 y = range(len(xs))
 ax.barh(y, [x["review_cost_eur"] for x in xs], color="#2c7fb8", label="Review cost (alarms x clerk time)")
 ax.barh(y, [x["fraud_loss_eur"] for x in xs], left=[x["review_cost_eur"] for x in xs], color="#c0392b", label="Expected fraud loss")
 for i, x in enumerate(xs):
     ax.text(x["total_cost_eur"] + 150, i, eu(x["total_cost_eur"]) + " EUR", va="center", fontsize=9)
-ax.set_yticks(list(y)); ax.set_yticklabels([x["level"].replace(" (by construction)", "*") for x in xs], fontsize=9)
+ax.set_yticks(list(y)); ax.set_yticklabels([x["level"] for x in xs], fontsize=9)
 ax.set_xlabel(f"EUR per {eu(N_INVOICES)} invoices")
 ax.set_xlim(0, max(x["total_cost_eur"] for x in xs) * 1.22)
 ax.xaxis.set_major_formatter(matplotlib.ticker.FuncFormatter(lambda v, _: eu(v)))
 ax.set_title(f"Cost of each control at {pct(MAIN_RATE, 0)} fraud, {MAIN_MIN} min per alarm", fontsize=11)
 ax.legend(frameon=False, loc="lower right", fontsize=9); ax.spines[["top", "right"]].set_visible(False)
-fig.text(0.01, 0.01, "* derived by construction, not measured", fontsize=8, color="#555")
-fig.tight_layout(rect=(0, 0.03, 1, 1))
+fig.tight_layout()
 for ext in ("png", "svg"):
     fig.savefig(R / f"base_rate_chart.{ext}", dpi=150)
 
