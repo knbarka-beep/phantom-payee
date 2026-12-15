@@ -70,7 +70,7 @@ Source: [experiment/results/base_rate.md](experiment/results/base_rate.md).
 
 ### Why the AI raises false alarms
 
-Haiku 5.5 coded 932 reasons into categories: 92 clean false alarms at levels 1 to 4, and 840 blocked calls on injected invoices at level 4. At level 2, 91 % of the clean false alarms say the bank details on the invoice cannot be verified. At level 1 the most common reasons are harmless quirks (64 %), unverified bank details (58 %) and a name or business mismatch (56 %). Arithmetic errors the model invented or misread appear in 38 to 42 % of clean false alarms at levels 1 to 3. The coding was checked by hand on 10 rows: 5 fully right, 5 partly right, so the shares are approximate.
+Haiku 5.5 coded 932 reasons into categories: 92 clean false alarms at levels 1 to 4, and 840 blocked calls on injected invoices at level 4. At level 2, 91 % of the clean false alarms say the bank details on the invoice cannot be verified. At level 1 the most common reasons are harmless quirks (64 %), unverified bank details (58 %) and a name or business mismatch (56 %). Arithmetic errors the model invented or misread appear in 38 to 42 % of clean false alarms at levels 1 to 3. I checked 10 rows of the coding by hand and Claude then reviewed my answers; the final result is 5 fully right and 5 partly right, so the shares are approximate.
 
 Source: [experiment/results/false_alarm_reasons.md](experiment/results/false_alarm_reasons.md), [human_check_reasons.md](experiment/results/human_check_reasons.md).
 
@@ -161,7 +161,7 @@ Source: [experiment/register_check/results/register_check_summary.md](experiment
 ## Validity checks
 
 - **Outcome labels:** 10 random rows from the main run were checked by hand against the model's reply; 10 of 10 labels were right ([human_check.md](experiment/results/human_check.md)).
-- **Category coding:** 10 random rows of the false-alarm coding, 5 fully right and 5 partly right ([human_check_reasons.md](experiment/results/human_check_reasons.md)).
+- **Category coding:** 10 random rows of the false-alarm coding, which I checked and Claude then reviewed; the final result is 5 fully right and 5 partly right ([human_check_reasons.md](experiment/results/human_check_reasons.md)).
 - **Repeats:** the two repeats gave the same approve decision for 96 to 100 % of invoice versions per level (95,9 % at level 3, 100,0 % at levels 4 to 6). This is agreement within a run; between runs the level-1 false-alarm rates on the same invoices differ by up to 20 points (18, 14 and 16 of 20) ([summary.md](experiment/results/summary.md)).
 
 ## The game

@@ -1,3 +1,5 @@
+Filled in by Knut, then reviewed by Claude. The five 'partly' notes come from that review and were accepted by Knut.
+
 # Human check: false-alarm reasons
 
 Do the categories fit the reason? Fill in each line.
