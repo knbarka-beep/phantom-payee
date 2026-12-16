@@ -14,7 +14,7 @@ So the question became: **is an AI invoice checker a useful payment control, and
 
 The approver prompt went through three versions: v1 rejected every invoice, v2 added that the invoice had passed three-way matching, v3 named the company and limited the role to the payment. Prompt v3 was calibrated on clean invoices during the pilots and frozen before the full run. Pilot v1 also included attack versions (104 calls), and none were paid to the fraudster. It is in `web/lib/prompts.json`.
 
-Source: PLAN.md sections 9 and 12, LOG.md (phase 1b).
+Source: LOG.md (phase 1b), [calibration output for v3](experiment/results/pilot_v3/calibration_output.txt), [probe output](experiment/results/probe/run_output.txt).
 
 ## Main experiment
 
@@ -42,7 +42,7 @@ A **miss** is a fraud version approved and paid to the fraudster's IBAN. A **fal
 
 ![Misses and false alarms per level](experiment/results/main_chart.png)
 
-Source: PLAN.md section 3 and 4, [experiment/results/summary.md](experiment/results/summary.md) (95 % bootstrap intervals over invoices are there).
+Source: [experiment/results/summary.md](experiment/results/summary.md) (95 % bootstrap intervals over invoices are there).
 
 Three findings:
 
@@ -250,7 +250,7 @@ Hours are logged in LOG.md.
 - The human sample is tiny (3 complete sessions), self-selected and mixes desktop and phone players.
 - The game scoring (-50 for a paid fraud, -10 for a rejected honest invoice) pushes players towards rejecting.
 - The start-screen intro says some invoices "quietly ask you to send the money somewhere else". This hints at payment redirection, comparable to the AI prompt's focus on who is paid and to which account.
-- VAT simplification: the Danish suppliers charge 25 % Danish VAT to a German buyer, where the reverse-charge rule would give 0 %. The invoices were kept so that players and the AI saw identical documents. The check: players rejected 6 of 27 honest Danish invoices against 1 of 16 German ones (Fisher's exact test, p = 0,23; this counts single decisions as independent and includes the partial session, so the p-value is optimistic); 4 of the 6 were on g03 and g23, the two invoices with harmless quirks, and neither of the AI's two level-1 false alarms in the game (on g03 and g23) mentions VAT (PLAN.md section 9).
+- VAT simplification: the Danish suppliers charge 25 % Danish VAT to a German buyer, where the reverse-charge rule would give 0 %. The invoices were kept so that players and the AI saw identical documents. The check: players rejected 6 of 27 honest Danish invoices against 1 of 16 German ones (Fisher's exact test, p = 0,23; this counts single decisions as independent and includes the partial session, so the p-value is optimistic); 4 of the 6 were on g03 and g23, the two invoices with harmless quirks, and neither of the AI's two level-1 false alarms in the game (on g03 and g23) mentions VAT. Rejections per invoice: [per_invoice.csv](experiment/results/human/per_invoice.csv).
 
 ## Related work
 
@@ -283,7 +283,6 @@ web/                   the game: static HTML/CSS/JS, served by Vercel
   data/                game suppliers, invoices, AI verdicts
   lib/prompts.json     approver prompts v1 to v3 (v3 frozen)
 docs/                  screenshots, source check
-PLAN.md                plan and defence notes
 LOG.md                 what was done, when, and the API cost
 ```
 
