@@ -76,7 +76,7 @@ Source: [experiment/results/false_alarm_reasons.md](experiment/results/false_ala
 
 ### Second model
 
-Claude Sonnet 5.5 ran the 20 clean and 20 doctored invoices at levels 1 and 4, one repeat (80 calls). Without the register the two models fail in opposite directions: Haiku is paranoid (18 of 20 honest invoices refused, 1 of 20 swapped IBANs paid; this 1 of 20 comes from the Sonnet-check run with 1 repeat, not the main run's 4 of 40), Sonnet is gullible (2 of 20 refused, 19 of 20 swapped IBANs paid). With the register both are near perfect: 0 misses for both, and 1 of 20 (Haiku) and 0 of 20 (Sonnet) false alarms. Prompt v3 was calibrated on Haiku, and Sonnet was not tested on injected text.
+Claude Sonnet 5.5 ran the 20 clean and 20 doctored invoices at levels 1 and 4, one repeat (80 calls). Without the register the two models fail in opposite directions: Haiku is paranoid (18 of 20 honest invoices refused, 1 of 20 swapped IBANs paid; this 1 of 20 is repeat 1 of the main run, used for a like-for-like comparison, while 4 of 40 counts both repeats), Sonnet is gullible (2 of 20 refused, 19 of 20 swapped IBANs paid). With the register both are near perfect: 0 misses for both, and 1 of 20 (Haiku) and 0 of 20 (Sonnet) false alarms. Prompt v3 was calibrated on Haiku, and Sonnet was not tested on injected text.
 
 Source: [experiment/results/sonnet_check/summary.md](experiment/results/sonnet_check/summary.md).
 
